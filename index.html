@@ -372,6 +372,28 @@ const P={
   ]}
 };
 const ORD=[1,2,3,4,5,6,0];
+/* dica padrão por exercício: vale quando a fase não traz uma própria */
+const DICAS={
+ roscaw:'Barra W com as mãos na parte angulada. Cotovelos parados ao lado do corpo, sem jogar o tronco para trás.',
+ along:'Segure cada posição de 20 a 30 s, sem balançar e sem chegar à dor.',
+ abdband:'Deitada de lado, mini band acima dos joelhos. Suba a perna de cima sem girar o quadril para trás.',
+ pantur:'Suba na ponta dos pés, segure 1 s no alto e desça devagar até o calcanhar quase tocar o chão.',
+ prancha:'Antebraços no chão, cotovelos embaixo dos ombros, corpo em linha. Aperte abdômen e glúteo.',
+ kickpolia:'Tornozeleira na polia baixa. Leve a perna para trás e para cima com a força do glúteo, sem arquear a lombar.',
+ supino:'Escápulas encaixadas no banco, cotovelos a uns 45° do tronco. Desça até a linha do peito.',
+ desenv:'Sentada com as costas apoiadas. Empurre os halteres para cima sem arquear a lombar.',
+ tricorda:'Cotovelos colados ao corpo, só o antebraço se mexe. Abra a corda no final.',
+ rosca:'Cotovelos parados ao lado do corpo. Suba e desça devagar.',
+ pranchalat:'Apoio no antebraço e na lateral do pé (ou do joelho). Quadril alto, corpo em linha.',
+ flexora:'Deitado de bruços, puxe o rolo em direção ao glúteo e volte em 3 segundos.',
+ abdutora:'Costas apoiadas. Abra as pernas com a força do glúteo e volte devagar, sem deixar o peso bater.',
+ deadbug:'Deitado de costas, braços para cima e joelhos a 90°. Estique braço e perna opostos com a lombar colada no chão.',
+ extensora:'Ajuste o encosto para o joelho ficar alinhado com o eixo da máquina. Estique sem travar o joelho e volte devagar.',
+ ponte1:'Deitada, uma perna esticada no ar. Suba o quadril com a força do glúteo da perna apoiada.',
+ stepcarga:'Um halter em cada mão. Suba com a força da perna de cima, sem impulso da de baixo.'
+};
+const TIP={};for(const[k,v] of Object.entries(P)){TIP[k]={};for(const t of Object.values(v.treinos))for(const f of t.fases)for(const e of f)if(e[5]&&!TIP[k][e[0]])TIP[k][e[0]]=e[5]}
+const dicaDe=(e,p=who)=>e[5]||TIP[p][e[0]]||DICAS[e[0]]||'';
 const ENERGIA=[['puxado','Puxado','Pode ir com tudo hoje: tente subir a carga em um ou dois exercícios.'],['normal','No ritmo',''],['leve','Leve','Hoje é dia leve: uma série a menos em cada exercício e a carga da última vez. Ainda conta.']];
 
 /* ---------- estado ---------- */
@@ -435,7 +457,7 @@ function loadCur(){
   cur.id=id;cur.itens=cur.itens||{};
 }
 function exHTML(it,k){
-  const[id,n,s,r,dsc,dica,nokg]=it,x=cur.itens[id]||{},ns=nSets(it),done=exFeito(it),u=nokg?null:ultimaCarga(id,dData);
+  const[id,n,s,r,dsc,,nokg]=it,dica=dicaDe(it),x=cur.itens[id]||{},ns=nSets(it),done=exFeito(it),u=nokg?null:ultimaCarga(id,dData);
   const sets=ns?Array.from({length:ns},(_,j)=>`<button class="set${(x.sets||0)>j?' ok':''}" data-s="${j+1}" aria-label="Série ${j+1} de ${esc(n)}">${j+1}</button>`).join('')+(done?'':`<button class="all" data-all="1">marcar tudo</button>`)
     :`<button class="set one${done?' ok':''}" data-one="1">${done?'Feito':'Marcar feito'}</button>`;
   return `<div class="ex${done?' ok':''}" data-id="${id}"><div><div class="nm"><em>${k+1}</em><span>${esc(n)}</span></div>
