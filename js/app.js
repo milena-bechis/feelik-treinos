@@ -202,25 +202,40 @@ function normStrava(a){const ini=String(a.start_date_local||a.start_date||a.date
   return{ext:String(a.id??a.activity_id??''),nome:String(a.name||''),tipo:String(a.sport_type||a.type||''),data:/^\d{4}-\d{2}-\d{2}$/.test(ini)?ini:null,min:Math.round(seg/60),km:a.distance?Math.round(+a.distance/100)/10:0}}
 let stv={estado:'',itens:[],erro:''};
 async function buscarStrava(){
+  if(!who||!PR[who])return;
   stv={estado:'buscando',itens:[],erro:''};renderHoje();
-  try{const m=await window.claude?.use?.('mcp');if(!m)throw{code:'sem_mcp'};
+  try{
+   if(FK.modo==='nuvem'){const sb=await FK.conta.cliente();const{data:r,error}=await sb.functions.invoke('strava',{body:{acao:'atividades'}});if(error)throw{code:'rede'};
+    if(r?.erro==='nao_conectado'){stv={estado:'conectar',itens:[],erro:''};renderHoje();return}
+    if(r?.erro)throw{code:r.erro};
+    const ja=new Set(minhasAtv().map(a=>a.ext).filter(Boolean));
+    stv.itens=listaDe(r.atividades).map(normStrava).filter(a=>a.ext&&a.data&&a.min>0).map(a=>({...a,esporte:espDeExterno(a.tipo,a.nome),ja:ja.has('strava:'+a.ext),sel:!ja.has('strava:'+a.ext)}));
+    stv.estado='lista';renderHoje();return}
+   const m=await window.claude?.use?.('mcp');if(!m)throw{code:'sem_mcp'};
     let input={};try{const d=await m.describeTool?.('Strava','list_activities');const props=d?.inputSchema?.properties||d?.input_schema?.properties||{};if('per_page' in props)input.per_page=30;else if('limit' in props)input.limit=30}catch(x){}
     const r=await m.callTool('Strava','list_activities',input);
     let dados=r?.payload;if(!listaDe(dados).length&&Array.isArray(r?.result?.content||r?.content)){dados=(r.result?.content||r.content).filter(c=>c.type==='text').map(c=>{try{return JSON.parse(c.text)}catch(e){return null}}).filter(Boolean)}
     const ja=new Set(minhasAtv().map(a=>a.ext).filter(Boolean));
     stv.itens=listaDe(dados).map(normStrava).filter(a=>a.ext&&a.data&&a.min>0).map(a=>({...a,esporte:espDeExterno(a.tipo,a.nome),ja:ja.has('strava:'+a.ext),sel:!ja.has('strava:'+a.ext)}));
     stv.estado='lista';
-  }catch(x){stv.estado='erro';const c=x?.code||'';stv.erro=c==='server_not_connected'||/not.?connected/i.test(c)?'O Strava não está conectado na sua conta do claude.ai. Conecte em Configurações → Conectores e tente de novo.':c==='sem_mcp'?'Esta visualização não consegue usar conectores. Abra o app pelo claude.ai.':'Não deu para ler o Strava'+(c?' ('+c+')':'')+'.'}
+  }catch(x){stv.estado='erro';const c=x?.code||'';stv.erro=c==='server_not_connected'||/not.?connected/i.test(c)?'O Strava não está conectado na sua conta do claude.ai. Conecte em Configurações → Conectores e tente de novo.':c==='sem_mcp'?'Esta visualização não consegue usar conectores. Abra o app pelo claude.ai.':c==='strava_nao_configurado'?'O Strava ainda não foi ligado no servidor deste app (veja SUPABASE.md).':c==='limite_strava'?'O Strava pediu uma pausa. Tente daqui a 15 minutos.':'Não deu para ler o Strava'+(c?' ('+c+')':'')+'.'}
   renderHoje();
 }
+async function conectarStrava(){try{const sb=await FK.conta.cliente();const{data:r}=await sb.functions.invoke('strava',{body:{acao:'conectar',voltar:location.origin+location.pathname,perfil:who}});
+  if(r?.url&&r.url.startsWith('https://www.strava.com/'))location.href=r.url;else throw{code:r?.erro||'erro'}}catch(x){stv={estado:'erro',itens:[],erro:'Não deu para abrir o Strava ('+(x.code||'erro')+').'};renderHoje()}}
+/* volta do login do Strava: ?strava=ok */
+{const r=new URLSearchParams(location.search).get('strava');if(r){history.replaceState(null,'',location.pathname+location.hash);
+  stv=r==='ok'?{estado:'',itens:[],erro:''}:{estado:'erro',itens:[],erro:r==='cancelado'?'Você cancelou no Strava. Pode tentar de novo quando quiser.':r==='sem_permissao'?'Para importar, marque a permissão de ver as atividades.':'O login com o Strava não terminou. Tente de novo.'};
+  if(r==='ok')setTimeout(()=>{if(FK.modo==='nuvem')buscarStrava()},1500)}}
 async function importarStrava(){const sel=stv.itens.filter(a=>a.sel&&!a.ja);let n=0;
   for(const a of sel){const id=who+'_strava'+a.ext.replace(/\W/g,''),doc={id,pessoa:who,data:a.data,esporte:a.esporte,min:a.min,rpe:ESP[a.esporte]?.rpe||6,km:a.km?String(a.km):'',nota:a.nome.slice(0,80),ext:'strava:'+a.ext,criado:Date.now()};
     atv[id]=doc;a.ja=true;a.sel=false;n++;if(db)try{await db.doc('atividades/'+id).set(doc)}catch(x){}}
   stv.estado='feito';stv.erro=n+(n===1?' atividade importada':' atividades importadas')+' para '+PR[who].nome+'.';renderHoje();renderHero()}
 function stravaHTML(){
-  if(FK.modo!=='claude')return '';
-  let o=`<h2>Trazer do Strava</h2><p class="note" style="margin-top:-4px">Corrida, pedal, natação e o que mais estiver no Strava entra aqui sem digitar. Usa o conector do Strava da sua conta do claude.ai e importa para <b>${esc(PR[who].nome)}</b>.</p><div class="card">`;
-  if(stv.estado==='lista'){
+  if(FK.modo==='local')return '';
+  let o=`<h2>Trazer do Strava</h2><p class="note" style="margin-top:-4px">Corrida, pedal, natação e o que mais estiver no Strava entra aqui sem digitar. ${FK.modo==='claude'?'Usa o conector do Strava da sua conta do claude.ai e importa':'Importa'} para <b>${esc(PR[who].nome)}</b>.</p><div class="card">`;
+  if(stv.estado==='conectar')o+=`<p>Conecte sua conta do Strava uma vez. O feelik só lê as atividades, não publica nada.</p><button class="cta sm" data-stvcon="1">Conectar o Strava</button>`;
+  else if(stv.estado==='lista'){
     o+=stv.itens.length?`<ul class="habs imp">${stv.itens.slice(0,30).map((a,i)=>`<li><span class="hn"><b>${esc(nomeEsp(a.esporte))} · ${a.min} min${a.km?' · '+a.km+' km':''}</b><small>${esc(fmtD(a.data))} · ${esc(a.nome)}</small></span>${a.ja?'<span class="tag ok">Já está</span>':`<button class="chk${a.sel?' ok':''}" data-stv="${i}" aria-pressed="${a.sel}" aria-label="Importar ${esc(a.nome)}">${a.sel?'✓':''}</button>`}</li>`).join('')}</ul>
       <button class="cta" data-stvimp="1">Importar ${stv.itens.filter(a=>a.sel&&!a.ja).length} selecionadas</button>`:'<p>Nenhuma atividade recente no Strava.</p>';
   }else o+=`<button class="cta sm ghost" data-stvbusca="1">${stv.estado==='buscando'?'Buscando…':'Ver minhas atividades do Strava'}</button>`;
@@ -231,6 +246,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-stvbusca]')&&stv.estado!=='buscando')return buscarStrava();
   const b=e.target.closest('[data-stv]');if(b){const a=stv.itens[+b.dataset.stv];a.sel=!a.sel;renderHoje();return}
   if(e.target.closest('[data-stvimp]'))return importarStrava();
+  if(e.target.closest('[data-stvcon]'))return conectarStrava();
 });
 
 /* ---------- tema ---------- */

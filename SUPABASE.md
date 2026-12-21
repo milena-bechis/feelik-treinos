@@ -17,7 +17,23 @@ supabase link --project-ref SEU_PROJETO
 supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:voce@exemplo.com CRON_SECRET=uma-senha-longa-qualquer
 supabase functions deploy aviso-time
 supabase functions deploy lembretes --no-verify-jwt
+supabase functions deploy saude --no-verify-jwt
 ```
+
+## 3b. Strava (opcional)
+1. Em strava.com/settings/api, crie um aplicativo. Em **Authorization Callback Domain**, coloque `SEU_PROJETO.supabase.co`.
+2. Guarde o *Client ID* e o *Client Secret* e rode:
+```
+supabase secrets set STRAVA_CLIENT_ID=... STRAVA_CLIENT_SECRET=...
+supabase functions deploy strava
+supabase functions deploy strava-retorno --no-verify-jwt
+```
+3. No app, cada pessoa toca em **Conectar o Strava** na aba Hoje. O app só lê as atividades.
+
+O Strava começa liberando o aplicativo para 1 atleta (o dono). Para mais gente, peça o aumento de limite no mesmo painel do Strava.
+
+## 3c. Apple Saúde (opcional)
+Já vem com a função `saude`. Cada pessoa gera o código em Plano → Este app e monta o Atalho: veja [ATALHO-SAUDE.md](ATALHO-SAUDE.md).
 
 ## 4. Disparo dos lembretes a cada 5 minutos
 Em **Database → Extensions**, ligue `pg_cron` e `pg_net`. Depois, no SQL Editor (troque os dois valores):

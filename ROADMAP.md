@@ -27,7 +27,7 @@ O feelik responde a uma pergunta: **"o que eu faço hoje, e como isso cabe na mi
 4. ~~**Modo dupla ou time.**~~ Feito: desafios com período e meta coletiva, ranking por pontos dentro do time, check-in com foto, feed, reações e comentários.
 
 ### Depois: crescer (2 a 3 meses)
-5. **Integração com Strava e Apple Saúde.** Primeira parte feita: no claude.ai, as atividades do Strava entram pelo conector, sem digitar. Falta o login direto com o Strava no app próprio (OAuth numa função do Supabase) e um Atalho do iPhone que mande os treinos do Apple Saúde. O Google Fit foi descontinuado; no Android, o Health Connect só funciona em app nativo.
+5. **Integração com Strava e Apple Saúde.** Primeira parte feita: no claude.ai, as atividades do Strava entram pelo conector, sem digitar. No app próprio, o login direto com o Strava e um Atalho do iPhone que manda os treinos do Apple Saúde estão prontos e ligam junto com o Supabase. O Google Fit foi descontinuado; no Android, o Health Connect só funciona em app nativo.
 6. **Biblioteca de esportes aberta.** Qualquer um adiciona uma modalidade (aquecimento, sessão, prevenção) por pull request. É a vantagem de ser open source.
 7. **Periodização para evento.** "Tenho um torneio de beach tennis em 8 semanas" ou "quero correr 10 km em março" e o plano conta para trás.
 8. **Nutrição leve.** Meta de proteína e água já existe; falta registrar refeição com foto e um prato-modelo por objetivo.

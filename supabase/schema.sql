@@ -95,3 +95,64 @@ insert into storage.buckets (id, name, public) values ('fotos','fotos', true) on
 drop policy if exists fotos_gravar on storage.objects;
 create policy fotos_gravar on storage.objects for insert to authenticated
   with check (bucket_id = 'fotos' and (storage.foldername(name))[1] = public.meu_grupo()::text);
+
+-- ---------- integrações ----------
+-- Tokens do Strava: só as funções do servidor leem (RLS ligada e nenhuma política para o app).
+create table if not exists public.integracoes (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  provedor text not null,
+  perfil text,
+  conta text,
+  access_token text,
+  refresh_token text,
+  expira timestamptz,
+  criado timestamptz not null default now(),
+  primary key (user_id, provedor)
+);
+alter table public.integracoes enable row level security;
+
+-- estado temporário do login com o Strava (vale 15 min)
+create table if not exists public.oauth_estados (
+  estado text primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  perfil text,
+  voltar text not null,
+  criado timestamptz not null default now()
+);
+alter table public.oauth_estados enable row level security;
+
+-- código pessoal do Atalho do iPhone (Apple Saúde). Só o hash fica guardado.
+create table if not exists public.tokens_saude (
+  hash text primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  grupo uuid not null references public.grupos(id) on delete cascade,
+  perfil text not null,
+  tz text not null default 'America/Sao_Paulo',
+  criado timestamptz not null default now(),
+  usado timestamptz
+);
+alter table public.tokens_saude enable row level security;
+
+create or replace function public.gerar_token_saude(p_perfil text, p_tz text default 'America/Sao_Paulo') returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare t text; g uuid;
+begin
+  if auth.uid() is null then raise exception 'entre primeiro'; end if;
+  g := public.meu_grupo();
+  if g is null then raise exception 'entre num grupo primeiro'; end if;
+  delete from tokens_saude where user_id = auth.uid() and perfil = p_perfil;
+  t := 'fk_' || encode(gen_random_bytes(18), 'hex');
+  insert into tokens_saude(hash, user_id, grupo, perfil, tz)
+    values (encode(digest(t, 'sha256'), 'hex'), auth.uid(), g, p_perfil, coalesce(nullif(p_tz,''),'America/Sao_Paulo'));
+  return t;
+end $$;
+
+create or replace function public.apagar_token_saude(p_perfil text) returns void
+language sql security definer set search_path = public as
+$$ delete from tokens_saude where user_id = auth.uid() and perfil = p_perfil $$;
+
+create or replace function public.status_saude(p_perfil text) returns timestamptz
+language sql stable security definer set search_path = public as
+$$ select coalesce(usado, criado) from tokens_saude where user_id = auth.uid() and perfil = p_perfil limit 1 $$;
+
+grant execute on function public.gerar_token_saude(text, text), public.apagar_token_saude(text), public.status_saude(text) to authenticated;

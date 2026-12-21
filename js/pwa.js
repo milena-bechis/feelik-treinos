@@ -31,6 +31,16 @@
     <div class="btns"><button class="cta sm${estado.push?' ghost':''}" id="pwPush">${estado.push?'Desativar neste aparelho':'Ativar notificações'}</button>${estado.push?'<button class="lk" id="pwTeste">Mandar um teste</button>':''}</div>`;
   o+=`</div>`;
   if(FK.modo==='nuvem'&&conta)o+=`<div class="card"><b>Conta e grupo</b><p>${esc(conta.email)}${conta.grupo?' · grupo <b>'+esc(conta.grupo.grupos?.nome||'')+'</b>':''}</p>${conta.grupo?`<p>Código para chamar alguém: <b class="code">${esc(conta.grupo.grupos?.convite||'')}</b></p>`:''}<div class="btns"><button class="lk" id="pwSair">Sair</button></div></div>`;
+  if(FK.modo==='nuvem'&&conta?.grupo){
+   o+=`<div class="card"><b>Strava</b>`+(integ.strava==null?'<p>Verificando…</p>':integ.strava?`<p>Conectado. Importe as atividades na aba Hoje.</p><div class="btns"><button class="lk" id="pwStvSair">Desconectar o Strava</button></div>`:`<p>Não conectado. Conecte na aba Hoje, em Trazer do Strava.</p>`)+`</div>`;
+   o+=`<div class="card"><b>Apple Saúde (iPhone)</b>`;
+   if(integ.codigo)o+=`<p>Seu código para o Atalho. Ele aparece só agora: copie e cole no Atalho.</p><p><b class="code" style="font-size:13px;word-break:break-all;letter-spacing:0">${esc(integ.codigo)}</b></p><div class="btns"><button class="cta sm ghost" id="pwCopiar">Copiar código</button></div>
+     <p class="note">Endereço do Atalho:<br><b style="word-break:break-all">${esc(cfg.supabaseUrl)}/functions/v1/saude</b></p>`;
+   else o+=`<p>${integ.saude?'Atalho ligado para '+esc(FKAPP.nome())+'. Último envio ou criação: '+esc(new Date(integ.saude).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))+'.':'Um Atalho do iPhone manda os treinos do Apple Saúde (e do Apple Watch) para '+esc(FKAPP.nome())+' todo dia, sozinho.'}</p>`;
+   o+=`<ol class="tips passos"><li>Toque em <b>Gerar código</b> e copie.</li><li>No app Atalhos, crie o atalho seguindo o guia (link abaixo). São 5 ações.</li><li>Em Automação, faça ele rodar todo dia às 21h.</li></ol>
+     <div class="btns"><button class="cta sm${integ.saude?' ghost':''}" id="pwSaude">${integ.saude?'Gerar código novo':'Gerar código'}</button>${integ.saude?'<button class="lk" id="pwSaudeSair">Desligar</button>':''}</div>
+     <p class="note"><a href="${esc(cfg.guiaAtalho||'https://github.com/perfil2-bechis/feelik-treinos/blob/main/ATALHO-SAUDE.md')}" target="_blank" rel="noopener">Guia do Atalho, passo a passo</a>. Gerar um código novo desliga o anterior.</p></div>`;
+  }
   if(FK.modo==='local')o+=`<div class="card"><b>Seus dados</b><p>Ficam só neste aparelho. Faça um backup de vez em quando.</p><div class="btns"><button class="cta sm ghost" id="pwExp">Baixar backup</button><label class="cta sm ghost lblbtn">Restaurar backup<input type="file" accept="application/json" id="pwImp" hidden></label></div></div>`;
   if(msg)o+=`<div class="status">${esc(msg)}</div>`;
   box.innerHTML=o;
@@ -44,6 +54,18 @@
   if(t.id==='pwExp'){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('fk:'))d[k]=localStorage.getItem(k)}
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='feelik-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
  });
+ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest('#pApp'))return;
+  try{const sb=()=>FK.conta.cliente();
+   if(t.id==='pwSaude'){const{data,error}=await (await sb()).rpc('gerar_token_saude',{p_perfil:FKAPP.perfil(),p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone});if(error)throw error;integ.codigo=data;integ.saude=Date.now();msg=''}
+   if(t.id==='pwSaudeSair'){await (await sb()).rpc('apagar_token_saude',{p_perfil:FKAPP.perfil()});integ.saude=null;integ.codigo=null;msg='Atalho desligado. Pode apagar o atalho do iPhone.'}
+   if(t.id==='pwCopiar'){await navigator.clipboard.writeText(integ.codigo);msg='Código copiado.'}
+   if(t.id==='pwStvSair'){await (await sb()).functions.invoke('strava',{body:{acao:'desconectar'}});integ.strava=false;msg='Strava desconectado.'}
+  }catch(x){msg='Não deu certo: '+(x.message||x)}
+  if(['pwSaude','pwSaudeSair','pwCopiar','pwStvSair'].includes(t.id))render()});
+ const integ={strava:null,saude:null,codigo:null};let integPerfil=null;
+ async function lerInteg(){if(FK.modo!=='nuvem'||!conta?.grupo||!window.FKAPP?.perfil())return;const p=FKAPP.perfil();if(p!==integPerfil){integPerfil=p;integ.codigo=null}
+  try{const sb=await FK.conta.cliente();const[a,b]=await Promise.all([sb.functions.invoke('strava',{body:{acao:'status'}}),sb.rpc('status_saude',{p_perfil:p})]);integ.strava=!!a.data?.conectado;integ.saude=b.data||null}catch(x){integ.strava=false}render()}
+ document.addEventListener('click',e=>{if(e.target.closest('#t-plano')||e.target.closest('#whoG'))setTimeout(lerInteg,300)});
  document.addEventListener('change',async e=>{if(e.target.id!=='pwImp')return;const f=e.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());let n=0;for(const[k,v] of Object.entries(d))if(k.startsWith('fk:')&&typeof v==='string'){localStorage.setItem(k,v);n++}msg=n+' registros restaurados. Recarregando…';render();setTimeout(()=>location.reload(),800)}catch(x){msg='Arquivo inválido.';render()}});
 
@@ -79,7 +101,7 @@
    $('gtGo').onclick=async()=>{const m=$('gtMail').value.trim(),st=$('gtSt');if(!/.+@.+\..+/.test(m)){st.textContent='Confira o e-mail.';st.className='status err';return}
     try{await FK.conta.entrar(m);st.textContent='Pronto: abra o link que chegou no seu e-mail, neste aparelho.';st.className='status'}catch(x){st.textContent='Não deu certo ('+(x.message||'erro')+').';st.className='status err'}};return}
   let gr=await FK.conta.meuGrupo().catch(()=>null);
-  const fim=()=>{conta={email:s.user.email,grupo:gr};g.remove();FK.conta.liberar();render();sincronizarLembretes()};
+  const fim=()=>{conta={email:s.user.email,grupo:gr};g.remove();FK.conta.liberar();render();sincronizarLembretes();setTimeout(lerInteg,1500)};
   if(gr)return fim();
   tela(`<h2 class="bft">Seu grupo</h2><p class="note bfs">Quem está no mesmo grupo vê os treinos, o time e o feed uns dos outros. Pode ser a família, o casal ou a turma do beach tennis.</p>
    <div class="card"><b>Criar um grupo</b><div class="field"><input id="gtNome" placeholder="Ex.: Casa, Turma da areia"></div><button class="cta" id="gtCriar">Criar</button></div>
