@@ -1,0 +1,92 @@
+/* feelik treinos: o que só existe no app próprio (fora do claude.ai):
+   instalar na tela inicial, entrar com e-mail, grupo, notificações push e backup. */
+(function(){
+ if(!window.FK||FK.modo==='claude')return;
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const cfg=window.FEELIK_CONFIG||{};
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ let pedido=null,reg=null,conta=null,msg='';
+
+ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(r=>{reg=r;render();sincronizarLembretes()}).catch(()=>{});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;render()});
+ addEventListener('appinstalled',()=>{pedido=null;render()});
+
+ /* ---------- tela "Este app" (em Plano) ---------- */
+ function render(){
+  const box=$('pApp');if(!box)return;let o='';
+  o+=`<div class="card"><b>Na tela inicial</b>`;
+  if(instalado())o+=`<p>Instalado. Abre como app, em tela cheia.</p>`;
+  else if(pedido)o+=`<p>Instale para abrir como app, sem a barra do navegador.</p><button class="cta sm" id="pwInst">Instalar o feelik</button>`;
+  else if(ios)o+=`<p>No iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>. No iPhone, a notificação só funciona com o app instalado assim.</p>`;
+  else o+=`<p>No menu do navegador, escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>`;
+  o+=`</div>`;
+  o+=`<div class="card"><b>Notificações</b>`;
+  const perm=('Notification' in window)?Notification.permission:'indisponivel';
+  if(FK.modo!=='nuvem')o+=`<p>Para o celular avisar do treino com o app fechado, o feelik precisa da nuvem (Supabase), que ainda não foi ligada neste endereço. Enquanto isso, use os lembretes da agenda, na aba Hoje.</p>`;
+  else if(!('PushManager' in window))o+=`<p>${ios&&!instalado()?'Instale o app na tela inicial primeiro (veja acima) e abra por lá.':'Este navegador não recebe notificações.'}</p>`;
+  else if(perm==='denied')o+=`<p>As notificações estão bloqueadas para este site. Libere nas configurações do navegador e volte aqui.</p>`;
+  else o+=`<p>${estado.push?'Ativadas neste aparelho para '+esc(FKAPP.nome())+'. Os horários seguem o seu plano e se atualizam sozinhos.':'O celular avisa do treino 30 min antes, dos hábitos no horário e quando alguém do time treina.'}</p>
+    <div class="btns"><button class="cta sm${estado.push?' ghost':''}" id="pwPush">${estado.push?'Desativar neste aparelho':'Ativar notificações'}</button>${estado.push?'<button class="lk" id="pwTeste">Mandar um teste</button>':''}</div>`;
+  o+=`</div>`;
+  if(FK.modo==='nuvem'&&conta)o+=`<div class="card"><b>Conta e grupo</b><p>${esc(conta.email)}${conta.grupo?' · grupo <b>'+esc(conta.grupo.grupos?.nome||'')+'</b>':''}</p>${conta.grupo?`<p>Código para chamar alguém: <b class="code">${esc(conta.grupo.grupos?.convite||'')}</b></p>`:''}<div class="btns"><button class="lk" id="pwSair">Sair</button></div></div>`;
+  if(FK.modo==='local')o+=`<div class="card"><b>Seus dados</b><p>Ficam só neste aparelho. Faça um backup de vez em quando.</p><div class="btns"><button class="cta sm ghost" id="pwExp">Baixar backup</button><label class="cta sm ghost lblbtn">Restaurar backup<input type="file" accept="application/json" id="pwImp" hidden></label></div></div>`;
+  if(msg)o+=`<div class="status">${esc(msg)}</div>`;
+  box.innerHTML=o;
+ }
+ document.addEventListener('click',async e=>{
+  const t=e.target;if(!t.closest('#pApp'))return;
+  if(t.id==='pwInst'&&pedido){pedido.prompt();await pedido.userChoice.catch(()=>{});pedido=null;render()}
+  if(t.id==='pwPush'){msg='';try{estado.push?await desativarPush():await ativarPush()}catch(x){msg='Não deu certo: '+(x.message||x)}render()}
+  if(t.id==='pwTeste'){const sb=await FK.conta.cliente();await sb.functions.invoke('aviso-time',{body:{titulo:'feelik',texto:'Teste: as notificações estão funcionando.',so_eu:true}});msg='Teste enviado.';render()}
+  if(t.id==='pwSair')FK.conta.sair();
+  if(t.id==='pwExp'){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('fk:'))d[k]=localStorage.getItem(k)}
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='feelik-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+ });
+ document.addEventListener('change',async e=>{if(e.target.id!=='pwImp')return;const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());let n=0;for(const[k,v] of Object.entries(d))if(k.startsWith('fk:')&&typeof v==='string'){localStorage.setItem(k,v);n++}msg=n+' registros restaurados. Recarregando…';render();setTimeout(()=>location.reload(),800)}catch(x){msg='Arquivo inválido.';render()}});
+
+ /* ---------- push ---------- */
+ const estado={push:false};
+ const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+ function lembretes(){/* o servidor só compara dia e hora: o aviso de 30 min já vem descontado */
+  return (window.FKAPP?.eventos()||[]).map(e=>{const[h,m]=e.hora.split(':').map(Number);let t=h*60+m-(e.alarme||0),dia=e.dow;if(t<0){t+=1440;if(dia!=null)dia=(dia+6)%7}
+   return{titulo:e.titulo.replace(' · feelik',''),texto:e.alarme?'Daqui a '+e.alarme+' min · '+e.desc.split('. Abra')[0]:e.desc,hora:String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),dia}});
+ }
+ async function assinatura(){if(!reg)reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+ async function ativarPush(){
+  if(!cfg.vapidPublicKey)throw new Error('falta a chave VAPID em config.js');
+  const p=await Notification.requestPermission();if(p!=='granted')throw new Error('permissão negada');
+  if(!reg)reg=await navigator.serviceWorker.ready;
+  const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(cfg.vapidPublicKey)});
+  await salvarSub(sub);estado.push=true;msg='Pronto. Este aparelho vai avisar.';
+ }
+ async function salvarSub(sub){const sb=await FK.conta.cliente();const j=sub.toJSON();
+  const{error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,sub:j,perfil:FKAPP.perfil(),lembretes:lembretes(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,atualizado:new Date().toISOString()},{onConflict:'endpoint'});
+  if(error)throw error}
+ async function desativarPush(){const sub=await assinatura();if(sub){const sb=await FK.conta.cliente();await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}estado.push=false;msg='Notificações desligadas neste aparelho.'}
+ /* a cada abertura, os horários do plano atual vão para o servidor */
+ async function sincronizarLembretes(){if(FK.modo!=='nuvem'||!('PushManager' in window)||!reg)return;try{const sub=await reg.pushManager.getSubscription();estado.push=!!sub&&Notification.permission==='granted';if(estado.push&&conta?.grupo)await salvarSub(sub)}catch(x){}render()}
+ document.addEventListener('click',e=>{if(e.target.closest('#whoG')||e.target.closest('[data-next]'))setTimeout(sincronizarLembretes,800)});
+
+ /* ---------- entrada (nuvem): e-mail → grupo → app ---------- */
+ async function portao(){
+  const g=document.createElement('div');g.className='gate';g.innerHTML='<div id="gtIn"></div>';document.body.appendChild(g);
+  const tela=h=>{$('gtIn').innerHTML=`<div class="wm" style="margin-bottom:40px">feelik</div>`+h};
+  const s=await FK.conta.sessao();
+  if(!s){tela(`<h2 class="bft">Entrar</h2><p class="note bfs">Mandamos um link para o seu e-mail. Sem senha.</p><div class="field"><label class="lbl" for="gtMail">E-mail</label><input id="gtMail" type="email" autocomplete="email" inputmode="email"></div><button class="cta" id="gtGo">Receber o link</button><div class="status" id="gtSt"></div>`);
+   $('gtGo').onclick=async()=>{const m=$('gtMail').value.trim(),st=$('gtSt');if(!/.+@.+\..+/.test(m)){st.textContent='Confira o e-mail.';st.className='status err';return}
+    try{await FK.conta.entrar(m);st.textContent='Pronto: abra o link que chegou no seu e-mail, neste aparelho.';st.className='status'}catch(x){st.textContent='Não deu certo ('+(x.message||'erro')+').';st.className='status err'}};return}
+  let gr=await FK.conta.meuGrupo().catch(()=>null);
+  const fim=()=>{conta={email:s.user.email,grupo:gr};g.remove();FK.conta.liberar();render();sincronizarLembretes()};
+  if(gr)return fim();
+  tela(`<h2 class="bft">Seu grupo</h2><p class="note bfs">Quem está no mesmo grupo vê os treinos, o time e o feed uns dos outros. Pode ser a família, o casal ou a turma do beach tennis.</p>
+   <div class="card"><b>Criar um grupo</b><div class="field"><input id="gtNome" placeholder="Ex.: Casa, Turma da areia"></div><button class="cta" id="gtCriar">Criar</button></div>
+   <div class="card"><b>Entrar com um código</b><div class="field"><input id="gtCod" placeholder="Código de 6 letras" autocapitalize="off"></div><button class="cta ghost" id="gtEntrar">Entrar no grupo</button></div><div class="status err" id="gtSt"></div>`);
+  $('gtCriar').onclick=async()=>{try{gr=await FK.conta.criarGrupo($('gtNome').value.trim()||'Meu grupo');fim()}catch(x){$('gtSt').textContent='Não deu certo ('+(x.message||'erro')+').'}};
+  $('gtEntrar').onclick=async()=>{try{gr=await FK.conta.entrarGrupo($('gtCod').value);if(!gr)throw new Error('código não encontrado');fim()}catch(x){$('gtSt').textContent='Não deu certo ('+(x.message||'erro')+').'}};
+ }
+ if(FK.modo==='nuvem')portao();
+ render();
+})();

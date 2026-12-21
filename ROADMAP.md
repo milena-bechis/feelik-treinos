@@ -21,13 +21,13 @@ O feelik responde a uma pergunta: **"o que eu faço hoje, e como isso cabe na mi
 ## O que falta, por prioridade
 
 ### Agora: reter (próximas 4 semanas)
-1. **PWA instalável com notificação push de verdade.** O app vira ícone na tela do celular e avisa sem depender da agenda. É a maior lacuna de hoje.
+1. ~~**PWA instalável com notificação push de verdade.**~~ Feito: manifesto, service worker, ícones e push pelo Supabase (veja `SUPABASE.md`).
 2. **Ajuste automático do plano.** Se a pessoa marca "dolorido" três dias seguidos ou a carga dispara, o plano da semana seguinte alivia sozinho. Se fecha todas as séries no teto de repetições, sugere subir a carga.
 3. **Vídeo ou GIF de cada exercício.** Texto de "como fazer" não basta para quem está começando.
-4. **Modo dupla.** Casal ou amigos veem a semana um do outro e mandam um "bora". É o motor de constância mais barato que existe.
+4. ~~**Modo dupla ou time.**~~ Feito: desafios com período e meta coletiva, ranking por pontos dentro do time, check-in com foto, feed, reações e comentários.
 
 ### Depois: crescer (2 a 3 meses)
-5. **Integração com Strava, Apple Saúde e Google Fit.** O pedal e a corrida entram sozinhos, sem registro manual.
+5. **Integração com Strava e Apple Saúde.** Primeira parte feita: no claude.ai, as atividades do Strava entram pelo conector, sem digitar. Falta o login direto com o Strava no app próprio (OAuth numa função do Supabase) e um Atalho do iPhone que mande os treinos do Apple Saúde. O Google Fit foi descontinuado; no Android, o Health Connect só funciona em app nativo.
 6. **Biblioteca de esportes aberta.** Qualquer um adiciona uma modalidade (aquecimento, sessão, prevenção) por pull request. É a vantagem de ser open source.
 7. **Periodização para evento.** "Tenho um torneio de beach tennis em 8 semanas" ou "quero correr 10 km em março" e o plano conta para trás.
 8. **Nutrição leve.** Meta de proteína e água já existe; falta registrar refeição com foto e um prato-modelo por objetivo.
@@ -46,6 +46,6 @@ O feelik responde a uma pergunta: **"o que eu faço hoje, e como isso cabe na mi
 
 ## O que não vamos fazer
 
-- Ranking público e streak que zera. Culpa afasta mais gente do que motiva.
+- Ranking público e streak que zera. Culpa afasta mais gente do que motiva. O ranking existe só dentro de um time que a pessoa escolheu, os pontos nunca zeram e descanso não tira ponto.
 - Dieta restritiva ou contagem obsessiva de calorias.
 - Diagnóstico médico. O app adapta exercícios a lesões conhecidas, mas sempre manda procurar um profissional quando há dor, condição cardíaca, gestação ou dúvida.

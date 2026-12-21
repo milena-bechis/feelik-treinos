@@ -18,20 +18,22 @@ const ENERGIA=[['puxado','Puxado','Pode ir com tudo hoje: tente subir a carga em
 const ESFORCO=[[2,'Muito leve'],[4,'Leve'],[6,'Moderado'],[8,'Puxado'],[10,'Máximo']];
 const RPE_ENERGIA={leve:4,normal:6,puxado:8};
 P.perfil1.glic=true;
+/* fichas feitas à mão: no app próprio (config semExemplos) ninguém começa com elas */
+const BASE=window.FEELIK_CONFIG?.semExemplos?{}:P;
 
 /* ---------- estado ---------- */
 let db=null,sess={},cfg={},perfDocs={},atv={},hab={},who='perfil1',tab='hoje',dData=today(),dTr=null,wOff=0,pFase=null,cur=null,pend=null,dirty=false;
 try{who=localStorage.getItem('treino.who')||'perfil1'}catch(e){}
-let PR={...P};
+let PR={...BASE};
 function montarPerfis(){
   PR={};
-  for(const k of Object.keys(P)){const b=perfDocs[k]?.briefing;PR[k]=b?mesclarPlano(P[k],b):P[k]}
-  for(const[id,d] of Object.entries(perfDocs))if(!P[id]&&d.briefing)PR[id]=gerarPlano(d.briefing,d.nome);
-  if(!PR[who])who='perfil1';
+  for(const k of Object.keys(BASE)){const b=perfDocs[k]?.briefing;PR[k]=b?mesclarPlano(P[k],b):P[k]}
+  for(const[id,d] of Object.entries(perfDocs))if(!BASE[id]&&d.briefing)PR[id]=gerarPlano(d.briefing,d.nome);
+  if(!PR[who])who=Object.keys(PR)[0]||null;
 }
-const ordemPerfis=()=>[...Object.keys(P),...Object.keys(PR).filter(k=>!P[k]).sort((a,b)=>(perfDocs[a].criado||0)-(perfDocs[b].criado||0))];
+const ordemPerfis=()=>[...Object.keys(BASE),...Object.keys(PR).filter(k=>!BASE[k]).sort((a,b)=>(perfDocs[a].criado||0)-(perfDocs[b].criado||0))];
 const brief=(p=who)=>perfDocs[p]?.briefing||null;
-{const h=location.hash.slice(1);if(P[h])who=h}
+{const h=location.hash.slice(1);if(BASE[h])who=h}
 
 const inicio=()=>cfg.inicio||'2026-12-21';
 const semNum=d=>Math.round((pd(segOf(d))-pd(segOf(inicio())))/6048e5);
@@ -54,7 +56,7 @@ function tipsDe(p){const pr=PR[p];if(tipCache.has(pr))return tipCache.get(pr);co
 const dicaDe=(e,p=who)=>e[5]||tipsDe(p)[e[0]]||DICAS[e[0]]||'';
 
 /* ---------- navegação ---------- */
-const TABS=['hoje','treino','semana','hist','plano'];
+const TABS=['hoje','treino','time','hist','plano'];
 function show(t){tab=t;for(const x of TABS){$('v-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',String(x===t))}draw(true)}
 for(const t of TABS)$('t-'+t).onclick=()=>show(t);
 function setWho(p){if(!PR[p])return;flush();stopRest();who=p;dTr=null;pFase=null;try{localStorage.setItem('treino.who',p)}catch(e){}history.replaceState(null,'','#'+p);renderWho();draw(true)}
@@ -88,6 +90,158 @@ function renderHero(){
   $('heroWk').innerHTML=Array.from({length:7},(_,k)=>{const d=addD(seg,k);return `<div class="${fe.has(d)?'ok':planDia(who,d)?'pl':''} ${d===hj?'hj':''}"><i></i>${DIAS[pd(d).getDay()].slice(0,1)}</div>`}).join('');
 }
 
+/* ---------- registro de atividade (usado no Hoje e no Time) ---------- */
+const nomeEsp=k=>ESP[k]?.nome||k;
+function formAtv(px,botao,comTexto){return `<div class="card form"><div class="two"><div><label class="lbl" for="${px}Esp">Atividade</label><select id="${px}Esp">${ESP_GRUPOS.map(g=>`<optgroup label="${g}">${Object.entries(ESP).filter(([,e])=>e.g===g).map(([k,e])=>`<option value="${k}"${k===(espHoje()||'musculacao')?' selected':''}>${esc(e.nome)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+   <div><label class="lbl" for="${px}Min">Minutos</label><input id="${px}Min" inputmode="numeric" placeholder="60"></div></div>
+   <div class="field"><span class="lbl">Esforço</span><div class="chips eff" id="${px}Rpe">${ESFORCO.map(([v,l])=>`<button data-rpe="${v}" aria-pressed="${v===6}">${l}</button>`).join('')}</div></div>
+   <div class="two field"><div><label class="lbl" for="${px}Km">Distância (opcional)</label><input id="${px}Km" inputmode="decimal" placeholder="km"></div><div><label class="lbl" for="${px}Nota">${comTexto?'Legenda':'Nota (opcional)'}</label><input id="${px}Nota" placeholder="${comTexto?'Ex.: areia pesada hoje':'Ex.: 3 sets, ganhei 2'}"></div></div>
+   <div class="field"><label class="foto" for="${px}Foto"><input type="file" accept="image/*" id="${px}Foto" data-foto="${px}"><span id="${px}FotoL">Adicionar foto (opcional)</span></label><img id="${px}Prev" class="prev" alt="" hidden></div>
+   <button class="cta" data-salvar="${px}">${botao}</button><div class="status" id="${px}St" aria-live="polite"></div></div>`}
+function espHoje(){const t=planDia(who,today()),tr=t&&PR[who].treinos[t];return tr?.esporte||(tr?'musculacao':null)}
+const fotoSel={};
+document.addEventListener('change',e=>{const px=e.target.dataset?.foto;if(!px)return;const f=e.target.files?.[0];fotoSel[px]=f||null;const p=$(px+'Prev');
+  if(f){p.src=URL.createObjectURL(f);p.hidden=false;$(px+'FotoL').textContent='Trocar foto'}else{p.hidden=true;$(px+'FotoL').textContent='Adicionar foto (opcional)'}});
+document.addEventListener('click',async e=>{
+  const r=e.target.closest('[data-rpe]');if(r){for(const x of r.parentNode.children)x.setAttribute('aria-pressed',String(x===r));return}
+  const sv=e.target.closest('[data-salvar]');if(sv){sv.disabled=true;try{await salvarAtv(sv.dataset.salvar)}finally{sv.disabled=false}}
+});
+async function salvarAtv(px){
+  const st=$(px+'St'),msg=(t,err)=>{const s=$(px+'St');if(s){s.textContent=t;s.className='status'+(err?' err':'')}};
+  const min=num($(px+'Min').value);if(!min||min<=0){msg('Diga quantos minutos.',1);return}
+  const rpe=+([...$(px+'Rpe').children].find(x=>x.getAttribute('aria-pressed')==='true')?.dataset.rpe||6);
+  const id=who+'_'+Date.now().toString(36),a={id,pessoa:who,data:today(),esporte:$(px+'Esp').value,min:Math.round(min),rpe,km:$(px+'Km').value.trim(),nota:$(px+'Nota').value.trim(),criado:Date.now()};
+  const f=fotoSel[px];
+  if(f){msg('Enviando a foto…');try{const fs=await FK.fotos();if(!fs)throw{code:'sem_permissao'};const u=await fs.upload(f);a.foto={id:u.id,url:u.url}}catch(x){msg('A foto não foi enviada ('+(x.code||x.message||'erro')+'). O registro vai sem ela.',1)}}
+  fotoSel[px]=null;atv[id]=a;draw(true);renderHero();
+  if(!db){aviso(px+'St');return}
+  try{await db.doc('atividades/'+id).set(a);msg('Registrado. Conta para a semana e para o time.');
+    FK.conta?.avisarTime?.(PR[who].nome+' treinou',nomeEsp(a.esporte)+' · '+a.min+' min'+(a.nota?' · '+a.nota:''))}
+  catch(x){msg('Não salvou ('+(x.code||'erro')+').',1)}
+}
+
+/* ---------- time: desafio com meta coletiva, ranking e feed ---------- */
+let times={},reacoes={},coments={},timeSel=null,timeNovo=false;
+const REACOES=['💪','🔥','👏'];
+function minutosDia(p,d){let m=0,ativo=false;for(const s of Object.values(sess))if(s.pessoa===p&&s.data===d&&fez(s)){m+=num(s.min)||50;ativo=true}for(const a of Object.values(atv))if(a.pessoa===p&&a.data===d){m+=a.min;ativo=true}return ativo?m:-1}
+function placar(t){const hj=today(),fim=t.fim<hj?t.fim:hj,rows=[];
+  for(const p of t.membros||[]){if(!PR[p]&&!perfDocs[p])continue;let pts=0,dias=0,min=0;
+    for(let d=t.inicio;d<=fim;d=addD(d,1)){const m=minutosDia(p,d);if(m<0)continue;dias++;min+=m;pts+=1+Math.min(3,Math.floor(m/30))}
+    rows.push({p,pts,dias,min})}
+  return rows.sort((a,b)=>b.pts-a.pts||b.min-a.min)}
+function feedDe(t){const hj=today(),m=new Set(t.membros||[]),it=[];
+  for(const s of Object.values(sess))if(m.has(s.pessoa)&&s.data>=t.inicio&&s.data<=t.fim&&s.data<=hj&&fez(s)){const tr=PR[s.pessoa]?.treinos[s.treino];it.push({k:'s_'+s.id,p:s.pessoa,data:s.data,t:s.atualizado||0,tit:(tr?.nome||'Treino')+(s.concluido?'':' (em andamento)'),sub:[s.min?s.min+' min':'',s.nota].filter(Boolean).join(' · ')})}
+  for(const a of Object.values(atv))if(m.has(a.pessoa)&&a.data>=t.inicio&&a.data<=t.fim)it.push({k:'a_'+a.id,p:a.pessoa,data:a.data,t:a.criado||0,tit:nomeEsp(a.esporte)+' · '+a.min+' min',sub:[a.km?a.km+' km':'',a.nota].filter(Boolean).join(' · '),foto:a.foto?.url});
+  return it.sort((a,b)=>b.data.localeCompare(a.data)||b.t-a.t).slice(0,40)}
+const nomeDe=p=>PR[p]?.nome||perfDocs[p]?.nome||'Alguém';
+const fotoOk=u=>typeof u==='string'&&(/^https:\/\//.test(u)||u.startsWith('/_blob/')||/^data:image\/(jpeg|png|webp);base64,/.test(u));
+function quando(d){const hj=today();return d===hj?'hoje':d===addD(hj,-1)?'ontem':fmtD(d)}
+function renderTime(){
+  const ts=Object.values(times).filter(t=>t&&t.nome).sort((a,b)=>(b.criado||0)-(a.criado||0));
+  if(timeSel&&!times[timeSel])timeSel=null;
+  if(!timeSel)timeSel=(ts.find(t=>(t.membros||[]).includes(who))||ts[0])?.id||null;
+  let o='';
+  if(!ts.length||timeNovo){
+    const hj=today();
+    o+=`<h2 class="first">${ts.length?'Novo desafio':'Treinar junto rende mais'}</h2><p class="note" style="margin-top:-4px">Um desafio com começo e fim: o time enche uma meta juntos e cada dia ativo vale ponto. Descansar nunca tira ponto.</p>
+     <div class="card form"><label class="lbl" for="tNome">Nome do desafio</label><input id="tNome" placeholder="Ex.: Janeiro sem parar">
+     <div class="two field"><div><label class="lbl" for="tMeta">Meta do time</label><input id="tMeta" inputmode="numeric" value="40"></div><div><label class="lbl" for="tUn">Contando</label><select id="tUn"><option value="dias">dias ativos</option><option value="min">minutos</option></select></div></div>
+     <div class="two field"><div><label class="lbl" for="tIni">Começa</label><input type="date" id="tIni" value="${hj}"></div><div><label class="lbl" for="tFim">Termina</label><input type="date" id="tFim" value="${addD(hj,30)}"></div></div>
+     <div class="field"><span class="lbl">Quem participa</span><div class="chips" id="tMem">${ordemPerfis().map(k=>`<button data-mem="${esc(k)}" aria-pressed="true">${esc(PR[k].nome)}</button>`).join('')}</div><p class="note">Para chamar mais gente, crie o perfil da pessoa no + lá em cima${FK.modo==='claude'?' e compartilhe o link deste app com ela':FK.modo==='nuvem'?' ou mande o código do grupo (em Plano)':''}.</p></div>
+     <div class="btns"><button class="cta sm" id="tCriar">Criar desafio</button>${ts.length?'<button class="cta sm ghost" id="tCanc">Cancelar</button>':''}</div><div class="status" id="tSt" aria-live="polite"></div></div>`;
+    $('v-time').innerHTML=o;return;
+  }
+  const t=times[timeSel],hj=today(),pl=placar(t),total=t.unidade==='min'?pl.reduce((a,r)=>a+r.min,0):pl.reduce((a,r)=>a+r.dias,0),meta=+t.meta||1;
+  const durDias=Math.round((pd(t.fim)-pd(t.inicio))/864e5)+1,dia=Math.min(durDias,Math.max(0,Math.round((pd(hj)-pd(t.inicio))/864e5)+1));
+  const fase=hj<t.inicio?'Começa '+fmtD(t.inicio):hj>t.fim?'Terminou '+fmtD(t.fim):'Dia '+dia+' de '+durDias+' · termina '+fmtD(t.fim);
+  o+=`<div class="tsel"><div class="chips">${ts.map(x=>`<button data-tsel="${esc(x.id)}" aria-pressed="${x.id===timeSel}">${esc(x.nome)}</button>`).join('')}<button data-tnovo="1">+ Desafio</button></div></div>`;
+  o+=`<div class="card hl"><div class="ctop"><b class="big2" style="margin:0">${esc(t.nome)}</b></div><p>${esc(fase)}</p>
+    <div class="meta2"><span><b>${total}</b> de ${meta} ${t.unidade==='min'?'minutos':'dias ativos'}</span><span>${Math.min(100,Math.round(total/meta*100))}%</span></div><i class="mt big"><i style="width:${Math.min(100,total/meta*100)}%"></i></i>
+    ${total>=meta?'<p style="color:var(--broto)">Meta batida. Vocês floresceram juntos.</p>':''}</div>`;
+  o+=`<h2>Ranking</h2><p class="note" style="margin-top:-4px">1 ponto por dia ativo e mais 1 a cada 30 min, até 4 por dia.</p><ol class="rank">${pl.map((r,i)=>`<li class="${r.p===who?'eu':''}"><span class="pos">${i+1}</span><span class="av">${esc(nomeDe(r.p).slice(0,1))}</span><span class="rn"><b>${esc(nomeDe(r.p))}</b><small>${r.dias} ${r.dias===1?'dia':'dias'} · ${r.min} min</small></span><b class="pts">${r.pts}</b></li>`).join('')}</ol>`;
+  const souMembro=(t.membros||[]).includes(who);
+  o+=`<h2>Check-in</h2>${souMembro?formAtv('tc','Postar check-in',true):`<p class="note">${esc(PR[who].nome)} não está neste desafio.</p><button class="cta sm ghost" data-entrar="1">Entrar no desafio</button>`}`;
+  const fd=feedDe(t);
+  o+=`<h2>Feed</h2>`+(fd.length?`<ul class="feed">${fd.map(x=>{const rc=reacoes[x.k]||{},cm=Object.values(coments).filter(c=>c.item===x.k).sort((a,b)=>a.criado-b.criado);
+    return `<li data-item="${esc(x.k)}"><div class="fh"><span class="av">${esc(nomeDe(x.p).slice(0,1))}</span><span><b>${esc(nomeDe(x.p))}</b><small>${esc(quando(x.data))}</small></span></div>
+     <p class="ft1">${esc(x.tit)}</p>${x.sub?`<p class="ft2">${esc(x.sub)}</p>`:''}${x.foto&&fotoOk(x.foto)?`<img class="ffoto" src="${esc(x.foto)}" alt="Foto de ${esc(nomeDe(x.p))}" loading="lazy">`:''}
+     <div class="reac">${REACOES.map(em=>{const q=Object.values(rc).filter(v=>v===em).length;return `<button data-reac="${em}" aria-pressed="${rc[who]===em}" aria-label="Reagir com ${em}">${em}${q?` <span>${q}</span>`:''}</button>`}).join('')}</div>
+     ${cm.length?`<ul class="cms">${cm.map(c=>`<li><b>${esc(nomeDe(c.pessoa))}</b> ${esc(c.texto)}</li>`).join('')}</ul>`:''}
+     <form class="cmf" data-cm="1"><input placeholder="Comentar como ${esc(PR[who].nome)}" aria-label="Comentário" maxlength="200"><button class="lk">Enviar</button></form></li>`}).join('')}</ul>`:'<p class="empty">Ninguém postou ainda. O primeiro check-in puxa o resto.</p>');
+  o+=`<div class="btns" style="margin-top:20px"><button class="lk" data-tapagar="1">Apagar este desafio</button></div>`;
+  $('v-time').innerHTML=o;
+}
+$('v-time').addEventListener('click',async e=>{const t=e.target;
+  const m=t.closest('[data-mem]');if(m){m.setAttribute('aria-pressed',String(m.getAttribute('aria-pressed')!=='true'));return}
+  const s=t.closest('[data-tsel]');if(s){timeSel=s.dataset.tsel;renderTime();return}
+  if(t.closest('[data-tnovo]')){timeNovo=true;renderTime();return}
+  if(t.id==='tCanc'){timeNovo=false;renderTime();return}
+  if(t.id==='tCriar'){const st=$('tSt'),nome=$('tNome').value.trim(),membros=[...$('tMem').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.mem);
+    const ini=$('tIni').value,fim=$('tFim').value,meta=Math.round(num($('tMeta').value)||0);
+    const err=!nome?'Dê um nome ao desafio.':!meta?'Defina a meta.':!ini||!fim||fim<ini?'Confira as datas.':!membros.length?'Escolha quem participa.':'';
+    if(err){st.textContent=err;st.className='status err';return}
+    const id='t'+Date.now().toString(36),doc={id,nome,meta,unidade:$('tUn').value,inicio:ini,fim,membros,criado:Date.now(),criador:who};
+    times[id]=doc;timeSel=id;timeNovo=false;renderTime();if(!db)return;try{await db.doc('times/'+id).set(doc)}catch(x){}return}
+  if(t.closest('[data-entrar]')){const tm={...times[timeSel]};tm.membros=[...new Set([...(tm.membros||[]),who])];times[timeSel]=tm;renderTime();if(db)try{await db.doc('times/'+tm.id).set(tm)}catch(x){}return}
+  const ap=t.closest('[data-tapagar]');if(ap){if(ap.dataset.ok!=='1'){ap.dataset.ok='1';ap.textContent='Toque de novo para apagar o desafio (os treinos continuam)';return}
+    const id=timeSel;delete times[id];timeSel=null;renderTime();if(db)try{await db.doc('times/'+id).delete()}catch(x){}return}
+  const rb=t.closest('[data-reac]');if(rb){const k=rb.closest('[data-item]').dataset.item,cur={...(reacoes[k]||{})};cur[who]=cur[who]===rb.dataset.reac?undefined:rb.dataset.reac;
+    delete cur.id;for(const x in cur)if(!cur[x])delete cur[x];reacoes[k]=cur;renderTime();if(db)try{await db.doc('reacoes/'+k).set(cur)}catch(x){}return}
+});
+$('v-time').addEventListener('submit',async e=>{const f=e.target.closest('[data-cm]');if(!f)return;e.preventDefault();const txt=f.querySelector('input').value.trim();if(!txt)return;
+  const k=f.closest('[data-item]').dataset.item,id=k+'_'+Date.now().toString(36),c={id,item:k,pessoa:who,texto:txt.slice(0,200),criado:Date.now()};coments[id]=c;renderTime();if(db)try{await db.doc('coments/'+id).set(c)}catch(x){}});
+
+/* ---------- integrações: Strava pelo conector do claude.ai ---------- */
+const MAPA_STRAVA={Run:'corrida',VirtualRun:'corrida',TrailRun:'trilha',Hike:'trilha',Walk:'caminhada',Elliptical:'caminhada',StairStepper:'caminhada',Ride:'ciclismo',VirtualRide:'ciclismo',MountainBikeRide:'ciclismo',GravelRide:'ciclismo',EBikeRide:'ciclismo',EMountainBikeRide:'ciclismo',Velomobile:'ciclismo',Handcycle:'ciclismo',Swim:'natacao',WeightTraining:'musculacao',Crossfit:'funcional',Workout:'funcional',HighIntensityIntervalTraining:'funcional',Yoga:'yoga',Pilates:'pilates',Tennis:'tenis',Padel:'padel',Pickleball:'tenis',Badminton:'tenis',Squash:'tenis',TableTennis:'tenis',Racquetball:'tenis',Soccer:'futebol',Basketball:'basquete',Volleyball:'volei',RockClimbing:'escalada',Surfing:'surf',Kitesurf:'surf',Windsurf:'surf',StandUpPaddling:'remo',Rowing:'remo',VirtualRow:'remo',Kayaking:'remo',Canoeing:'remo',Skateboard:'skate',InlineSkate:'skate',RollerSki:'skate',Dance:'danca'};
+function espDeExterno(tipo,nome){const n=String(nome||'').toLowerCase();
+  if(/beach/.test(n))return 'beach';if(/futev/.test(n))return 'futevolei';if(/jiu|bjj/.test(n))return 'jiu';if(/muay|boxe|boxing|kickbox/.test(n))return 'muay';if(/pilates/.test(n))return 'pilates';if(/calist/.test(n))return 'calistenia';
+  return MAPA_STRAVA[tipo]||(ESP[tipo]?tipo:'funcional')}
+/* acha a lista de atividades em qualquer formato de resposta */
+function listaDe(x){if(Array.isArray(x))return x.filter(a=>a&&typeof a==='object');if(x&&typeof x==='object'){for(const v of Object.values(x)){const l=listaDe(v);if(l.length)return l}}return[]}
+function normStrava(a){const ini=String(a.start_date_local||a.start_date||a.date||'').slice(0,10);const seg=+(a.moving_time??a.elapsed_time??a.duration??0);
+  return{ext:String(a.id??a.activity_id??''),nome:String(a.name||''),tipo:String(a.sport_type||a.type||''),data:/^\d{4}-\d{2}-\d{2}$/.test(ini)?ini:null,min:Math.round(seg/60),km:a.distance?Math.round(+a.distance/100)/10:0}}
+let stv={estado:'',itens:[],erro:''};
+async function buscarStrava(){
+  stv={estado:'buscando',itens:[],erro:''};renderHoje();
+  try{const m=await window.claude?.use?.('mcp');if(!m)throw{code:'sem_mcp'};
+    let input={};try{const d=await m.describeTool?.('Strava','list_activities');const props=d?.inputSchema?.properties||d?.input_schema?.properties||{};if('per_page' in props)input.per_page=30;else if('limit' in props)input.limit=30}catch(x){}
+    const r=await m.callTool('Strava','list_activities',input);
+    let dados=r?.payload;if(!listaDe(dados).length&&Array.isArray(r?.result?.content||r?.content)){dados=(r.result?.content||r.content).filter(c=>c.type==='text').map(c=>{try{return JSON.parse(c.text)}catch(e){return null}}).filter(Boolean)}
+    const ja=new Set(minhasAtv().map(a=>a.ext).filter(Boolean));
+    stv.itens=listaDe(dados).map(normStrava).filter(a=>a.ext&&a.data&&a.min>0).map(a=>({...a,esporte:espDeExterno(a.tipo,a.nome),ja:ja.has('strava:'+a.ext),sel:!ja.has('strava:'+a.ext)}));
+    stv.estado='lista';
+  }catch(x){stv.estado='erro';const c=x?.code||'';stv.erro=c==='server_not_connected'||/not.?connected/i.test(c)?'O Strava não está conectado na sua conta do claude.ai. Conecte em Configurações → Conectores e tente de novo.':c==='sem_mcp'?'Esta visualização não consegue usar conectores. Abra o app pelo claude.ai.':'Não deu para ler o Strava'+(c?' ('+c+')':'')+'.'}
+  renderHoje();
+}
+async function importarStrava(){const sel=stv.itens.filter(a=>a.sel&&!a.ja);let n=0;
+  for(const a of sel){const id=who+'_strava'+a.ext.replace(/\W/g,''),doc={id,pessoa:who,data:a.data,esporte:a.esporte,min:a.min,rpe:ESP[a.esporte]?.rpe||6,km:a.km?String(a.km):'',nota:a.nome.slice(0,80),ext:'strava:'+a.ext,criado:Date.now()};
+    atv[id]=doc;a.ja=true;a.sel=false;n++;if(db)try{await db.doc('atividades/'+id).set(doc)}catch(x){}}
+  stv.estado='feito';stv.erro=n+(n===1?' atividade importada':' atividades importadas')+' para '+PR[who].nome+'.';renderHoje();renderHero()}
+function stravaHTML(){
+  if(FK.modo!=='claude')return '';
+  let o=`<h2>Trazer do Strava</h2><p class="note" style="margin-top:-4px">Corrida, pedal, natação e o que mais estiver no Strava entra aqui sem digitar. Usa o conector do Strava da sua conta do claude.ai e importa para <b>${esc(PR[who].nome)}</b>.</p><div class="card">`;
+  if(stv.estado==='lista'){
+    o+=stv.itens.length?`<ul class="habs imp">${stv.itens.slice(0,30).map((a,i)=>`<li><span class="hn"><b>${esc(nomeEsp(a.esporte))} · ${a.min} min${a.km?' · '+a.km+' km':''}</b><small>${esc(fmtD(a.data))} · ${esc(a.nome)}</small></span>${a.ja?'<span class="tag ok">Já está</span>':`<button class="chk${a.sel?' ok':''}" data-stv="${i}" aria-pressed="${a.sel}" aria-label="Importar ${esc(a.nome)}">${a.sel?'✓':''}</button>`}</li>`).join('')}</ul>
+      <button class="cta" data-stvimp="1">Importar ${stv.itens.filter(a=>a.sel&&!a.ja).length} selecionadas</button>`:'<p>Nenhuma atividade recente no Strava.</p>';
+  }else o+=`<button class="cta sm ghost" data-stvbusca="1">${stv.estado==='buscando'?'Buscando…':'Ver minhas atividades do Strava'}</button>`;
+  if(stv.erro)o+=`<div class="status${stv.estado==='erro'?' err':''}">${esc(stv.erro)}</div>`;
+  return o+`</div>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-stvbusca]')&&stv.estado!=='buscando')return buscarStrava();
+  const b=e.target.closest('[data-stv]');if(b){const a=stv.itens[+b.dataset.stv];a.sel=!a.sel;renderHoje();return}
+  if(e.target.closest('[data-stvimp]'))return importarStrava();
+});
+
+/* ---------- tema ---------- */
+function temaAtual(){try{return localStorage.getItem('feelik.tema')||'auto'}catch(e){return 'auto'}}
+function aplicarTema(t){const r=document.documentElement;if(t==='claro'||t==='escuro')r.dataset.tema=t;else delete r.dataset.tema;
+  const claro=t==='claro'||(t!=='escuro'&&matchMedia('(prefers-color-scheme: light)').matches);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',claro?'#F3EDE1':'#0D0F0D');
+  document.querySelectorAll('#pTema [data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===t))}
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>aplicarTema(temaAtual()));
+document.addEventListener('click',e=>{const b=e.target.closest('#pTema [data-tema]');if(!b)return;try{localStorage.setItem('feelik.tema',b.dataset.tema)}catch(x){}aplicarTema(b.dataset.tema)});
+aplicarTema(temaAtual());
 /* ---------- hoje ---------- */
 const habDoc=(p=who,d=today())=>hab[p+'_'+d]||{pessoa:p,data:d,feitos:{},agua:0,sono:'',corpo:''};
 async function salvarHab(h){const id=h.pessoa+'_'+h.data;hab[id]=h;renderHoje();renderHero();if(!db){aviso('hSt');return}
@@ -104,7 +258,7 @@ function habitosDe(p=who){const b=brief(p);if(!b)return[];const l=Object.keys(HA
 function renderHoje(){
   const p=PR[who],hj=today(),b=brief(),h=habDoc(),t=planDia(who,hj),tr=t&&p.treinos[t];
   let o=`<h2 class="first">${esc(pd(hj).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}</h2>`;
-  if(!b)o+=`<div class="card hl"><b>Conte como você treina</b><p>Dois minutos de perguntas: esportes, dias, horário, lesões e o que lembrar todo dia (creatina, água, sono). ${P[who]?'Sua ficha atual continua; o briefing soma esportes e liga os lembretes.':'Com isso o app monta seu plano.'}</p><button class="cta" data-bf="1">Fazer o briefing</button></div>`;
+  if(!b)o+=`<div class="card hl"><b>Conte como você treina</b><p>Dois minutos de perguntas: esportes, dias, horário, lesões e o que lembrar todo dia (creatina, água, sono). ${BASE[who]?'Sua ficha atual continua; o briefing soma esportes e liga os lembretes.':'Com isso o app monta seu plano.'}</p><button class="cta" data-bf="1">Fazer o briefing</button></div>`;
   /* prontidão */
   const rec=recomendacao(h);
   o+=`<div class="card"><b>Como você chegou hoje?</b>
@@ -127,12 +281,9 @@ function renderHoje(){
   /* atividade livre */
   const hoje=minhasAtv().filter(a=>a.data===hj);
   o+=`<h2>Fez outra atividade?</h2><p class="note" style="margin-top:-4px">Jogo, pedal, aula, trilha: tudo conta para a semente e para a carga da semana.</p>
-   <div class="card form"><div class="two"><div><label class="lbl" for="aEsp">Atividade</label><select id="aEsp">${ESP_GRUPOS.map(g=>`<optgroup label="${g}">${Object.entries(ESP).filter(([,e])=>e.g===g).map(([k,e])=>`<option value="${k}">${esc(e.nome)}</option>`).join('')}</optgroup>`).join('')}</select></div>
-   <div><label class="lbl" for="aMin">Minutos</label><input id="aMin" inputmode="numeric" placeholder="60"></div></div>
-   <div class="field"><span class="lbl">Esforço</span><div class="chips eff" id="aRpe">${ESFORCO.map(([v,l])=>`<button data-rpe="${v}" aria-pressed="${v===6}">${l}</button>`).join('')}</div></div>
-   <div class="two field"><div><label class="lbl" for="aKm">Distância (opcional)</label><input id="aKm" inputmode="decimal" placeholder="km"></div><div><label class="lbl" for="aNota">Nota (opcional)</label><input id="aNota" placeholder="Ex.: 3 sets, ganhei 2"></div></div>
-   <button class="cta" id="aSave">Registrar</button><div class="status" id="aSt" aria-live="polite"></div></div>`;
+   ${formAtv('a','Registrar')}`;
   if(hoje.length)o+=`<ul class="rows">${hoje.map(a=>`<li><span class="n">${esc(ESP[a.esporte]?.nome||a.esporte)} · ${esc(a.min)} min</span><span class="m">${esc([ESFORCO.find(e=>e[0]===a.rpe)?.[1],a.km?a.km+' km':'',a.nota].filter(Boolean).join(' · '))}</span><span class="r"><button class="lk" data-del="${esc(a.id)}">Apagar</button></span></li>`).join('')}</ul>`;
+  o+=stravaHTML();
   /* lembretes */
   o+=`<h2>Lembretes no celular</h2><p class="note" style="margin-top:-4px">O link não consegue mandar notificação sozinho, então o lembrete vai para a agenda do seu celular, que avisa no horário.</p>
    <div class="card">${lembretesHTML()}</div>`;
@@ -145,16 +296,8 @@ $('v-hoje').addEventListener('click',async e=>{
   const ag=t.closest('[data-agua]');if(ag){h.agua=Math.max(0,(h.agua||0)+(+ag.dataset.agua));return salvarHab(h)}
   const go=t.closest('[data-go]');if(go){abrir(today(),go.dataset.go,!!go.dataset.leve);return}
   if(t.closest('[data-bf]')){abrirBriefing(who);return}
-  const r=t.closest('[data-rpe]');if(r){for(const x of $('aRpe').children)x.setAttribute('aria-pressed',String(x===r));return}
   const del=t.closest('[data-del]');if(del){const id=del.dataset.del;if(del.dataset.ok!=='1'){del.dataset.ok='1';del.textContent='Toque de novo';return}
     delete atv[id];renderHoje();renderHero();if(db)try{await db.doc('atividades/'+id).delete()}catch(x){}return}
-  if(t.id==='aSave'){const min=num($('aMin').value),st=$('aSt');if(!min||min<=0){st.textContent='Diga quantos minutos.';st.className='status err';return}
-    const rpe=+([...$('aRpe').children].find(x=>x.getAttribute('aria-pressed')==='true')?.dataset.rpe||6);
-    const id=who+'_'+Date.now().toString(36),a={id,pessoa:who,data:today(),esporte:$('aEsp').value,min:Math.round(min),rpe,km:$('aKm').value.trim(),nota:$('aNota').value.trim(),criado:Date.now()};
-    atv[id]=a;renderHoje();renderHero();
-    if(!db){aviso('aSt');return}
-    try{await db.doc('atividades/'+id).set(a);const s=$('aSt');if(s){s.textContent='Registrado. Conta para a semana.';s.className='status'}}catch(x){const s=$('aSt');if(s){s.textContent='Não salvou ('+(x.code||'erro')+').';s.className='status err'}}
-    return}
   if(t.closest('[data-ics]')){baixarICS();return}
 });
 
@@ -304,7 +447,7 @@ function renderSemana(){
     const extra=av.length?' · '+av.map(a=>(ESP[a.esporte]?.nome||a.esporte)+' '+a.min+' min').join(', '):'';
     return `<button class="wd${d===hj?' hoje':''}" data-d="${d}" data-t="${esc(tt||'')}"><span class="dd">${DIAS[pd(d).getDay()]}<b>${pd(d).getDate()}</b></span><span><span class="n">${esc(nm)}</span><small>${trn?esc(trn.foco):'Recuperar também é treino'}${esc(extra)}</small></span>${tag}</button>`}).join('');
 }
-$('wPrev').onclick=()=>{wOff--;renderSemana()};$('wNext').onclick=()=>{wOff++;renderSemana()};
+$('wPrev').onclick=()=>{wOff--;renderSemana()};/* a semana vive no histórico */$('wNext').onclick=()=>{wOff++;renderSemana()};
 $('wList').addEventListener('click',e=>{const b=e.target.closest('.wd');if(b)abrir(b.dataset.d,b.dataset.t||null)});
 
 /* ---------- histórico ---------- */
@@ -347,8 +490,8 @@ function renderPlano(){
   $('pTips').innerHTML=p.cuidados.map(c=>`<li>${esc(c)}</li>`).join('');
   $('pFichas').innerHTML=Object.values(p.treinos).map((t,k)=>`<div class="ficha"${k===0?' style="margin-top:0"':''}><h3>${esc(t.nome)} <span>${esc(t.foco)}</span></h3><table class="ft"><thead><tr><th>Exercício · ${FASES[fa].curto.toLowerCase()}</th><th>Séries</th><th>Reps</th><th>Desc.</th></tr></thead><tbody>${t.fases[fa].map(i=>`<tr><td>${esc(i[1])}</td><td>${i[2]||'–'}</td><td>${esc(i[3])}</td><td>${i[4]?i[4]+' s':'–'}</td></tr>`).join('')}</tbody></table></div>`).join('');
   const resumo=b?[(b.esportes||[]).map(k=>ESP[k]?.nome).filter(Boolean).join(', '),(b.dias||[]).length+' dias · '+(b.dur||45)+' min · '+(b.hora||'18:00'),[...(b.saude||[])].map(k=>(LIMITES.find(l=>l[0]===k)||CONDICOES.find(c=>c[0]===k)||[,k])[1]).join(', ')].filter(Boolean):[];
-  $('pBrief').innerHTML=(b?`<ul class="tips">${resumo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p class="note">${P[who]?'A ficha deste perfil foi feita à mão. O briefing soma esportes nos dias livres e liga os lembretes.':''}</p>`)+
-    `<div class="btns"><button class="cta sm ghost" data-rebf="1">${b?'Refazer o briefing':'Fazer o briefing'}</button>${P[who]?'':'<button class="lk" data-apagar="1">Apagar este perfil</button>'}</div><div class="status" id="pSt" aria-live="polite"></div>`;
+  $('pBrief').innerHTML=(b?`<ul class="tips">${resumo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p class="note">${BASE[who]?'A ficha deste perfil foi feita à mão. O briefing soma esportes nos dias livres e liga os lembretes.':''}</p>`)+
+    `<div class="btns"><button class="cta sm ghost" data-rebf="1">${b?'Refazer o briefing':'Fazer o briefing'}</button>${BASE[who]?'':'<button class="lk" data-apagar="1">Apagar este perfil</button>'}</div><div class="status" id="pSt" aria-live="polite"></div>`;
   if(document.activeElement!==$('cIni'))$('cIni').value=inicio();
 }
 $('pSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;pFase=+b.dataset.f;renderPlano()});
@@ -363,14 +506,14 @@ $('cIni').addEventListener('change',async e=>{const v=e.target.value,st=$('cSt')
   try{await db.doc('config/geral').set({...cfg,inicio:v});st.textContent='Data salva.';st.className='status'}catch(x){st.textContent='Não salvou ('+(x.code||'erro')+').';st.className='status err'}});
 
 /* ---------- briefing ---------- */
-let bf=null,bfStep=0,bfFor=null;
-const PREFILL={
+let bf=null,bfStep=0,bfFor=null,bfAuto=false;
+const PREFILL=window.FEELIK_CONFIG?.semExemplos?{}:{
  perfil1:{objetivos:['saude','massa'],esportes:['musculacao'],equip:['academia'],nivel:'0',dias:[1,2,3,4,5],dur:60,hora:'18:00',saude:['joelho','diabetes'],habitos:['creatina','agua','sono']},
  perfil2:{objetivos:['saude','postura'],esportes:['musculacao','pilates'],equip:['academia'],nivel:'0',dias:[1,2,3,4,5],dur:45,hora:'18:00',saude:[],habitos:['agua','sono']}
 };
 const outrosEsp=b=>(b.esportes||[]).filter(k=>ESP[k]&&ESP[k].tipo!=='forca');
 const BF=[
- {k:'nome',t:'Como você se chama?',s:'O nome aparece no topo do app.',when:()=>!P[bfFor]},
+ {k:'nome',t:'Como você se chama?',s:'O nome aparece no topo do app.',when:()=>!BASE[bfFor]},
  {k:'objetivos',t:'O que você quer com o treino?',s:'Escolha até 2.'},
  {k:'esportes',t:'O que você pratica ou quer praticar?',s:'Pode marcar vários. A força entra no plano de todo mundo, mesmo sem marcar.'},
  {k:'principal',t:'Qual é o principal?',s:'Ele ganha prioridade e os melhores dias da semana.',when:b=>outrosEsp(b).length>1},
@@ -385,8 +528,8 @@ const BF=[
 ];
 const passos=()=>BF.filter(s=>!s.when||s.when(bf));
 function abrirBriefing(p){bfFor=p;const base=p&&perfDocs[p]?.briefing||PREFILL[p]||{objetivos:[],esportes:[],equip:[],nivel:'1',dias:[1,3,5],dur:60,hora:'18:00',saude:[],habitos:['agua','sono']};
-  bf=JSON.parse(JSON.stringify(base));bf.nomeP=p&&!P[p]?perfDocs[p]?.nome||'':'';bfStep=0;$('bf').hidden=false;document.body.style.overflow='hidden';renderBF();$('bf').focus()}
-function fecharBriefing(){$('bf').hidden=true;document.body.style.overflow='';bf=null}
+  bf=JSON.parse(JSON.stringify(base));bf.nomeP=p&&!BASE[p]?perfDocs[p]?.nome||'':'';bfStep=0;$('bf').hidden=false;document.body.style.overflow='hidden';renderBF();$('bf').focus()}
+function fecharBriefing(){if(!ordemPerfis().length)return;bfAuto=false;$('bf').hidden=true;document.body.style.overflow='';bf=null}
 const chip=(v,l,on,d,attr='data-v')=>`<button ${attr}="${esc(v)}" aria-pressed="${!!on}">${esc(l)}${d?`<small>${esc(d)}</small>`:''}</button>`;
 function renderBF(){
   const ps=passos(),st=ps[Math.min(bfStep,ps.length-1)],b=bf,k=st.k;let c='';
@@ -405,15 +548,15 @@ function renderBF(){
     ${b.habitos.includes('creatina')?`<div class="two field"><div><label class="lbl" for="bfHC">Hora da creatina</label><input type="time" id="bfHC" value="${esc(b.hCreat||'08:00')}"></div><div></div></div>${(b.saude||[]).includes('diabetes')?'<p class="note">Com diabetes, a creatina é segura para a maioria, mas vale confirmar com o médico se houver qualquer alteração nos rins.</p>':''}`:''}
     ${b.habitos.includes('sono')?`<div class="two field"><div><label class="lbl" for="bfHS">Hora de deitar</label><input type="time" id="bfHS" value="${esc(b.hSono||'23:00')}"></div><div></div></div>`:''}
     <div class="two field"><div><label class="lbl" for="bfEx">Outro lembrete (opcional)</label><input id="bfEx" value="${esc(b.extra||'')}" placeholder="Ex.: remédio, vitamina"></div><div><label class="lbl" for="bfHE">Hora</label><input type="time" id="bfHE" value="${esc(b.hExtra||'')}"></div></div>`;
-  if(k==='resumo'){const pl=P[bfFor]?mesclarPlano(P[bfFor],b):gerarPlano(b,b.nomeP);
+  if(k==='resumo'){const pl=BASE[bfFor]?mesclarPlano(P[bfFor],b):gerarPlano(b,b.nomeP);
     c=`<div class="sched">${ORD.map(d=>{const t=pl.semana[d];return `<div class="${/^[A-E]$/.test(t||'')?'g':''}">${DIAS[d]}<b>${esc(t?(/^[A-E]$/.test(t)?t:({cardio:'Bike',pilates:'Pilates',livre:'Livre'})[t]||pl.treinos[t]?.nome.split(' ')[0]||t):'–')}</b></div>`}).join('')}</div>
      <p style="margin:14px 0 0;font-size:15px">${esc(pl.why)}</p>
      <ul class="rows" style="margin-top:12px">${Object.values(pl.treinos).map(t=>`<li><span class="n">${esc(t.nome)}</span><span class="m">${esc(t.foco)} · ${t.fases[0].length} itens</span></li>`).join('')}</ul>
-     ${P[bfFor]?'<p class="note">A ficha feita à mão continua igual. O briefing soma os esportes novos nos dias livres e liga hábitos e lembretes.</p>':''}
+     ${BASE[bfFor]?'<p class="note">A ficha feita à mão continua igual. O briefing soma os esportes novos nos dias livres e liga hábitos e lembretes.</p>':''}
      <div class="status" id="bfSt" aria-live="polite"></div>`}
   const last=st.k==='resumo';
   $('bfIn').innerHTML=`<div class="bfbar"><i style="width:${(ps.indexOf(st)+1)/ps.length*100}%"></i></div>
-   <div class="bfhead"><span class="mut">${ps.indexOf(st)+1} de ${ps.length}</span><button class="lk" data-x="1">Fechar</button></div>
+   <div class="bfhead"><span class="mut">${ps.indexOf(st)+1} de ${ps.length}</span>${ordemPerfis().length?'<button class="lk" data-x="1">Fechar</button>':''}</div>
    <h2 class="bft" id="bfT">${esc(st.t)}</h2>${st.s?`<p class="note bfs">${esc(st.s)}</p>`:''}<div class="bfc">${c}</div>
    <div class="bfnav">${bfStep?'<button class="cta ghost" data-back="1">Voltar</button>':'<span></span>'}<button class="cta" data-next="1">${last?'Salvar e começar':'Continuar'}</button></div><div class="status err" id="bfErr" aria-live="polite"></div>`;
   $('bf').scrollTop=0;
@@ -441,7 +584,7 @@ $('bf').addEventListener('click',async e=>{const t=e.target;if(!bf)return;
     /* salvar */
     const id=bfFor||'p'+Date.now().toString(36),{nomeP,...b}=bf;
     if(b.principal&&!outrosEsp(b).includes(b.principal))delete b.principal;
-    const doc={nome:P[id]?P[id].nome:nomeP,briefing:b,criado:perfDocs[id]?.criado||Date.now(),atualizado:Date.now()};
+    const doc={nome:BASE[id]?BASE[id].nome:nomeP,briefing:b,criado:perfDocs[id]?.criado||Date.now(),atualizado:Date.now()};
     perfDocs[id]=doc;montarPerfis();fecharBriefing();renderWho();setWho(id);show('hoje');
     if(!db){aviso('hSt');return}
     try{await db.doc('perfis/'+id).set(doc)}catch(x){const s=$('hSt');if(s){s.textContent='O briefing não salvou ('+(x.code||'erro')+'). Tente de novo.';s.className='status err'}}
@@ -451,23 +594,27 @@ $('bf').addEventListener('keydown',e=>{if(e.key==='Escape')fecharBriefing();if(e
 
 /* ---------- desenho ---------- */
 function draw(force){
+  if(!who||!PR[who]){if(!bf){abrirBriefing(null);bfAuto=true}return}
   renderHero();
   if(tab==='hoje'){const a=document.activeElement;if(force||!($('v-hoje').contains(a)&&a.matches('input,textarea,select')))renderHoje()}
   if(tab==='treino'){const a=document.activeElement;if(force||!(dirty||($('dBody').contains(a)&&a.matches('input,textarea'))))renderTreino()}
-  if(tab==='semana')renderSemana();
-  if(tab==='hist')renderHist();
+  if(tab==='time'){const a=document.activeElement;if(force||!($('v-time').contains(a)&&a.matches('input,textarea,select')))renderTime()}
+  if(tab==='hist'){renderSemana();renderHist()}
   if(tab==='plano')renderPlano();
 }
 montarPerfis();renderWho();show('hoje');
+/* para o app próprio (pwa.js): lembretes do perfil atual */
+window.FKAPP={perfil:()=>who,nome:()=>PR[who]?.nome||'',eventos:()=>who&&PR[who]?eventos():[]};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 
-(window.claude?.use?.('db')||Promise.resolve(null)).then(d=>{
+Promise.resolve(window.FK?FK.db():null).then(d=>{
   db=d;if(!db)return;
   const col=(nome,cb)=>db.collection(nome).onSnapshot(s=>{cb(Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}])));draw()},()=>{});
   db.collection('sessoes').onSnapshot(s=>{sess=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));draw()},e=>{const s=$('st');if(s){s.textContent='Não foi possível ler os treinos ('+(e.code||'erro')+').';s.className='status err'}});
-  col('perfis',m=>{perfDocs=m;const w=who;montarPerfis();renderWho();if(w!==who)history.replaceState(null,'','#'+who);{const h=location.hash.slice(1);if(PR[h]&&h!==who){who=h;renderWho()}}});
+  col('perfis',m=>{perfDocs=m;const w=who;montarPerfis();if(bfAuto&&who&&bfStep===0)fecharBriefing();renderWho();if(w!==who)history.replaceState(null,'','#'+who);{const h=location.hash.slice(1);if(PR[h]&&h!==who){who=h;renderWho()}}});
   col('atividades',m=>{atv=m});
   col('habitos',m=>{hab=m});
+  col('times',m=>{times=m});col('reacoes',m=>{reacoes=m});col('coments',m=>{coments=m});
   db.doc('config/geral').onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};draw()},()=>{});
 }).catch(()=>{});
 }
