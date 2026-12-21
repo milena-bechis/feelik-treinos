@@ -2,7 +2,7 @@
 
 Ficha de treino de academia para o celular, num único arquivo HTML. É um projeto de teste do **feelik**, um app de treino que ainda está em desenvolvimento.
 
-- **Fichas ABC** com séries, repetições, descanso e carga em kg para cada exercício.
+- **Fichas de treino** com séries, repetições, descanso e carga em kg: um perfil com 5 dias (A a E, cada músculo duas vezes por semana) e outro com ABC intercalado com pilates. Todo exercício tem no mínimo 3 séries.
 - **Timer de descanso**: ao marcar uma série, ele começa a contar o descanso daquele exercício.
 - **Check-in de energia** ("Como você se sente hoje?"): no dia leve, a ficha tira uma série de cada exercício.
 - **Plano de 3 meses** (adaptação, base e evolução) que muda a cada mês, com cardio, pilates e caminhada.
