@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feelik treinos</title>
-<meta name="claude:search" content="Ficha de treino de academia no estilo ABC para duas pessoas, com séries, repetições, descanso e carga em kg para cada exercício, timer de descanso, check-in de energia, cardio, pilates, histórico e plano de três meses que muda a cada mês. Tela escura com um único verde, onde uma semente cresce até virar árvore conforme a constância, feita para o celular.">
+<meta name="claude:search" content="App de treino e vida ativa com briefing inicial: pergunta esportes (academia, calistenia, corrida, ciclismo, beach tennis, futebol, lutas, pilates e outros), dias, horário, lesões e hábitos, e monta um plano de três meses com força e esporte. Tem check-in de sono e corpo, hábitos como creatina e água, registro de qualquer atividade, carga semanal e lembretes para a agenda do celular. Tela escura com um único verde, onde uma semente cresce conforme a constância.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -195,36 +195,118 @@ ul.tips li::marker{color:var(--broto)}
   #v-plano{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:56px;align-items:start}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* v6: hoje, briefing, hábitos, carga */
+.who{max-width:62vw;overflow-x:auto;scrollbar-width:none}
+.who::-webkit-scrollbar{display:none}
+.who button{flex:none;white-space:nowrap}
+.who button[data-novo]{font-size:18px;padding:0 12px;color:var(--broto)}
+.tabs button{font-size:13.5px;padding:0 2px}
+h2.first{margin-top:0;font-size:22px}
+h2.first::first-letter{text-transform:uppercase}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card>b{font:600 16px var(--h);display:block}
+.card p{margin:6px 0 0;color:var(--nevoa);font-size:14.5px}
+.card.hl{border-color:rgba(134,199,154,.4);background:linear-gradient(180deg,rgba(134,199,154,.09),var(--s1))}
+.card .cta{margin-top:14px}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.big2{font:600 22px/1.2 var(--h)!important;margin-top:6px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btns .cta{margin-top:0}
+.cta.sm{width:auto;min-height:44px;padding:0 18px;font-size:15px}
+.cta.ghost{background:transparent;color:var(--creme);box-shadow:inset 0 0 0 1px var(--line2)}
+.cta.ghost:hover{background:var(--s2)}
+.qrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;margin-top:12px}
+.qrow>span{font-size:14px;color:var(--nevoa)}
+.qrow .chips button{flex:1;padding:0 6px}
+.rec{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--s2)}
+.rec b{font:600 15px var(--h)}
+.rec p{margin:4px 0 0!important;font-size:14px}
+.rec.r-forte,.rec.r-ok{background:var(--bsoft)}
+.rec.r-forte b,.rec.r-ok b{color:var(--broto)}
+.rec.r-rec b,.rec.r-leve b{color:var(--warn)}
+.habs{list-style:none;margin:0;padding:0}
+.habs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.hn b{font:600 15px var(--h);display:block}
+.hn small{display:block;font-size:13px;color:var(--nevoa)}
+.hn details{font-size:13px;color:var(--nevoa)}
+.hn summary{cursor:pointer;list-style:none;min-height:28px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.hn summary::-webkit-details-marker{display:none}
+.hn details p{margin:2px 0 4px;max-width:56ch}
+.chk{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line2);background:transparent;font:600 18px var(--h);color:var(--onix);transition:all .25s var(--ease)}
+.chk.ok{background:var(--broto);border-color:var(--broto)}
+.cnt{display:flex;gap:6px}
+.cnt button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:transparent;font:500 20px var(--b)}
+.mt{display:block;height:4px;border-radius:2px;background:var(--s2);margin-top:6px;max-width:220px;overflow:hidden}
+.mt i{display:block;height:100%;background:var(--broto);border-radius:2px;transition:width .4s var(--ease)}
+select{font:inherit;font-size:16px;color:var(--creme);background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:11px 10px;width:100%;color-scheme:dark}
+.card.form{background:transparent}
+.chips.eff{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chips.eff button{flex:none;padding:0 12px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.lkbtn{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);color:var(--creme);text-decoration:none;font:500 14px var(--b)}
+.lkbtn:hover{border-color:var(--broto);color:var(--broto)}
+/* carga semanal: uma série, a semana atual em destaque */
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:170px;align-items:end;margin-top:8px}
+.bc{display:grid;grid-template-rows:20px minmax(0,1fr) 20px;height:100%;text-align:center;gap:4px}
+.bc b{font:500 11.5px var(--b);color:var(--nevoa);align-self:end;white-space:nowrap}
+.bc i{align-self:end;width:min(36px,100%);margin:0 auto;border-radius:4px 4px 0 0;background:rgba(134,199,154,.38)}
+.bc.cur i{background:var(--broto)}
+.bc.cur b{color:var(--creme)}
+.bc span{font-size:11.5px;color:var(--nevoa)}
+.bc .i0{height:0}
+.wtx{color:var(--warn)}
+/* briefing */
+.bf{position:fixed;inset:0;z-index:40;background:var(--onix);overflow-y:auto;outline:0}
+.bf>div{max-width:620px;margin:0 auto;padding:14px 20px 40px;min-height:100%;display:flex;flex-direction:column}
+.bfbar{height:3px;background:var(--s2);border-radius:2px;overflow:hidden}
+.bfbar i{display:block;height:100%;background:var(--broto);transition:width .4s var(--ease)}
+.bfhead{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}
+.bft{font-size:clamp(24px,6.5vw,30px);margin:22px 0 0}
+.bfs{margin:8px 0 0;font-size:15px}
+.bfc{margin-top:22px;flex:1}
+.bfc .grp{margin-bottom:18px}
+.chips.big button{min-height:48px;font-size:15px}
+.chips.col{flex-direction:column}
+.chips.col button,.chips.big button{text-align:start;padding:10px 14px}
+.chips button small{display:block;font:400 12.5px var(--b);color:var(--nevoa);margin-top:2px}
+.chips button[aria-pressed=true] small{color:rgba(13,15,13,.7)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{border:1px solid var(--line2);background:transparent;border-radius:10px;min-height:52px;font:600 14px var(--h);color:var(--creme)}
+.days button[aria-pressed=true]{background:var(--broto);border-color:var(--broto);color:var(--onix)}
+.bfnav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:28px;position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,var(--onix) 30%)}
+.bfnav .cta{margin-top:0}
+@media(min-width:1024px){#v-hoje{max-width:720px;margin-inline:auto}}
 </style>
 </head>
 <body>
 <main>
   <header class="top">
     <div class="wm" aria-label="feelik treinos">feel<span class="i">ı<svg viewBox="300 270 420 480" aria-hidden="true"><path fill="#86C79A" d="M353.809 282.705C358.364 282.189 364.14 282.537 368.788 282.705C429.537 284.9 488.521 329.064 507.736 386.692C509.676 392.512 510.665 398.749 512.727 404.621L512.953 405.248C514.408 397.906 516.906 387.175 519.423 380.34C530.091 351.366 552.15 325.897 577.687 308.86C602.769 292.148 632.131 283.01 662.267 282.537C673.164 282.333 684.588 282.111 693.859 288.534C711.918 301.122 713.005 318.658 708.473 338.687C694.867 398.827 646.139 448.094 585.995 461.948C575.991 463.961 567.443 464.125 558.718 470.154C542.727 481.203 541.92 493.539 541.969 511.473C542.053 519.487 541.962 527.501 541.696 535.51C540.991 550.583 539.128 565.579 536.123 580.366C527.34 622.275 508.287 661.347 480.674 694.073C473.3 702.95 446.592 732.297 437.771 737.523C433.864 739.841 429.478 741.237 424.949 741.605C399.752 743.741 385.446 713.387 402.158 694.728C406.527 689.849 411.525 686.376 416.552 682.219C420.477 678.964 424.146 675.411 427.526 671.593C467.246 627.083 492.884 565.087 490.74 504.56C490.019 484.19 476.605 468.836 456.898 464.751C447.112 462.722 436.563 462.34 426.975 459.082C367.099 439.302 320.506 386.824 314.096 323.195C313.143 313.734 316.171 302.622 322.707 295.481C331.858 285.483 340.768 283.491 353.809 282.705Z"/></svg></span>k<small>treinos</small></div>
-    <div class="who" role="group" aria-label="De quem é o treino">
-      <button id="w-perfil1" aria-pressed="true">Perfil 1</button>
-      <button id="w-perfil2" aria-pressed="false">Perfil 2</button>
-    </div>
+    <div class="who" role="group" aria-label="De quem é o treino" id="whoG"></div>
   </header>
 
   <section class="hero" aria-label="Constância">
     <div class="ring"><svg class="r" viewBox="0 0 190 190" aria-hidden="true"><circle cx="95" cy="95" r="88" fill="none" stroke="#1C201C" stroke-width="5"/><circle id="ringC" cx="95" cy="95" r="88" fill="none" stroke="#86C79A" stroke-width="5" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="552.9" style="transition:stroke-dashoffset .9s cubic-bezier(.16,1,.3,1)"/></svg><div class="pl" id="plant"></div></div>
     <div>
       <div class="stage" id="heroE">Semente</div>
-      <div class="big" id="heroV">0 treinos</div>
+      <div class="big" id="heroV">0 dias ativos</div>
       <p class="say" id="heroS">No seu ritmo, sem pressa.</p>
     </div>
     <div class="wk" id="heroWk" aria-label="Esta semana"></div>
   </section>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" id="t-treino" aria-selected="true">Treino</button>
+    <button role="tab" id="t-hoje" aria-selected="true">Hoje</button>
+    <button role="tab" id="t-treino" aria-selected="false">Treino</button>
     <button role="tab" id="t-semana" aria-selected="false">Semana</button>
     <button role="tab" id="t-hist" aria-selected="false">Histórico</button>
     <button role="tab" id="t-plano" aria-selected="false">Plano</button>
   </nav>
 
-  <section id="v-treino">
+  <section id="v-hoje"></section>
+
+  <section id="v-treino" hidden>
     <div class="two">
       <div><label class="lbl" for="dData">Dia</label><input type="date" id="dData"></div>
       <div><span class="lbl">Fase</span><div id="dFase" style="font:600 15px var(--h);padding:11px 0">Mês 1</div></div>
@@ -242,9 +324,13 @@ ul.tips li::marker{color:var(--broto)}
   <section id="v-hist" hidden>
     <h2 style="margin-top:0">Últimas 5 semanas</h2>
     <div class="cal" id="hCal"></div>
+    <h2>Carga por semana</h2>
+    <div id="hLoad"></div>
+    <h2>Hábitos</h2>
+    <ul class="rows" id="hHab"></ul>
     <h2>Cargas que mais subiram</h2>
     <ul class="rows" id="hEvo"></ul>
-    <h2>Treinos feitos</h2>
+    <h2>Tudo o que você fez</h2>
     <ul class="rows" id="hList"></ul>
   </section>
 
@@ -253,6 +339,8 @@ ul.tips li::marker{color:var(--broto)}
       <h2 style="margin-top:0">A semana</h2>
       <div class="sched" id="pSched"></div>
       <p class="note" id="pWhy" style="color:var(--creme);font-size:15px;margin-top:14px"></p>
+      <h2>Seu briefing</h2>
+      <div id="pBrief"></div>
       <h2>Os 3 meses</h2>
       <div class="seg" id="pSeg"></div>
       <div class="phase" id="pPhase"></div>
@@ -260,348 +348,17 @@ ul.tips li::marker{color:var(--broto)}
       <ul class="tips" id="pTips"></ul>
       <h2>Início do plano</h2>
       <input type="date" id="cIni" aria-label="Data de início do plano">
-      <p class="note">Define em qual mês vocês estão. Vale para os dois.</p>
+      <p class="note">Define em qual mês do plano todos estão.</p>
       <div class="status" id="cSt" aria-live="polite"></div>
     </div>
     <div id="pFichas"></div>
   </section>
 </main>
 <div id="rest" class="rest" hidden role="timer" aria-live="off"></div>
+<div id="bf" class="bf" hidden role="dialog" aria-modal="true" aria-labelledby="bfT" tabindex="-1"><div id="bfIn"></div></div>
 
-<script>
-{
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad=n=>String(n).padStart(2,'0');
-const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const today=()=>ds(new Date());
-const addD=(s,k)=>{const d=pd(s);d.setDate(d.getDate()+k);return ds(d)};
-const segOf=s=>addD(s,-((pd(s).getDay()+6)%7));
-const fmtD=s=>pd(s).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','');
-const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
-const mmss=s=>Math.floor(s/60)+':'+pad(s%60);
-
-/* ---------- FICHAS ----------
-   exercício: [id, nome, séries, repetições, descanso em s, como fazer, semCarga]
-   séries 0 = item de tempo (cardio, pilates), marcado de uma vez */
-const FASES=[
- {curto:'Mês 1',nome:'Adaptação',txt:'Voltar ao ritmo. Carga leve: no fim de cada série ainda sobrariam 3 ou 4 repetições. Já são 3 séries em cada exercício: o que fica leve é a carga, não o volume.'},
- {curto:'Mês 2',nome:'Base',txt:'O exercício principal de cada treino vai para 4 séries e alguns são trocados por versões mais difíceis. Sobram 2 ou 3 repetições no fim da série.'},
- {curto:'Mês 3',nome:'Evolução',txt:'Menos repetições e mais carga. Sobram 1 ou 2 repetições. Subam o peso sempre que fecharem todas as séries no número máximo de repetições.'}
-];
-const AQ='Aquecimento: 5 min de bike leve e 1 série leve do primeiro exercício, sem contar na ficha.';
-const BIKE=(m,s)=>['bikefim','Bike no fim',0,m,0,s||'Ritmo leve a moderado. Ajuda a baixar a glicose depois do treino.',1];
-const P={
- perfil1:{nome:'Perfil 1',meta:5,
-  semana:{1:'A',2:'B',3:'C',4:'D',5:'E',6:'livre',0:null},
-  why:'Cinco dias de musculação, de A a E. Cada músculo é treinado duas vezes por semana, com um dia mais pesado e outro com mais volume, o que rende mais para quem é natural do que treinar cada músculo uma vez só. As pernas ficam na terça e na sexta, com dois dias de folga entre elas para o joelho. Todo treino termina com bike, para somar o aeróbico que a diabetes pede, e o sábado fica para uma caminhada se der vontade.',
-  treinos:{
-   A:{nome:'Treino A',foco:'Superior: peito, costas e ombros, mais pesado',fases:[
-    [['supino','Supino reto com halteres',3,'10–12',75,'Escápulas encaixadas no banco, cotovelos a uns 45° do tronco. Desça até a linha do peito.'],['puxada','Puxada frente na polia',3,'10–12',75,'Puxe a barra até o queixo, peito aberto, sem balançar o tronco.'],['desenv','Desenvolvimento com halteres sentado',3,'10–12',60,'Costas apoiadas, sem arquear a lombar.'],['remadab','Remada baixa sentado',3,'10–12',60,'Puxe em direção ao umbigo, ombros para trás e para baixo no fim.'],['elevlat','Elevação lateral',3,'12–15',45,'Leve. Suba só até a linha do ombro.'],['tricorda','Tríceps na polia com corda',3,'12',45,'Cotovelos colados ao corpo, abra a corda no final.'],BIKE('10 min')],
-    [['supbarra','Supino reto com barra',4,'8–10',90,'Pés firmes no chão, escápulas encaixadas. Peça ajuda para as últimas repetições.'],['puxada','Puxada frente na polia',3,'8–10',90,''],['desenv','Desenvolvimento com halteres sentado',3,'10',75,''],['remadab','Remada baixa sentado',3,'10',75,''],['elevlat','Elevação lateral',3,'12–15',45,''],['rosca','Rosca direta com halteres',3,'12',45,'Cotovelos parados ao lado do corpo.'],['tricorda','Tríceps na polia com corda',3,'12',45,''],BIKE('15 min')],
-    [['supbarra','Supino reto com barra',4,'6–8',120,'O exercício principal do dia. Suba a carga quando fechar as 4 séries com 8.'],['puxada','Puxada frente na polia',4,'6–8',120,''],['desenv','Desenvolvimento com halteres sentado',3,'8',90,''],['remada1','Remada unilateral com halter',3,'8 cada lado',90,'Halter pesado, sem girar o tronco. Puxe o cotovelo em direção ao quadril.'],['elevlat','Elevação lateral',3,'12–15',45,''],['roscaw','Rosca direta com barra W',3,'10',60,''],['tricorda','Tríceps na polia com corda',3,'10',60,''],BIKE('15 min')]
-   ]},
-   B:{nome:'Treino B',foco:'Pernas: coxas e glúteo, joelho até 90°',fases:[
-    [['legpress','Leg press 45°, até o joelho a 90°',3,'12',90,'Não deixe o joelho dobrar além de 90°. Pés no meio da plataforma, sem travar o joelho lá em cima.'],['sentar','Sentar e levantar do banco com halter',3,'12',60,'Banco na altura do joelho. Joelhos na direção da ponta dos pés, sem cair para dentro.'],['flexora','Mesa flexora',3,'12',60,'Posterior forte ajuda a proteger o ligamento. Volte devagar.'],['abdutora','Cadeira abdutora',3,'15',45,'Fortalece o glúteo médio, que segura o joelho no lugar.'],['pantur','Panturrilha em pé',3,'15',45,'Pausa de 1 s no alto.'],['prancha','Prancha',3,'30 s',45,'Corpo em linha, abdômen e glúteo firmes.',1],BIKE('10 min')],
-    [['legpress','Leg press 45°, até o joelho a 90°',4,'10',90,''],['goblet','Agachamento goblet até o banco',3,'10',75,'Halter junto ao peito, encosta no banco e sobe. Ainda sem passar de 90°.'],['stepup','Subida no step (20 cm)',3,'10 cada perna',60,'Suba com a força da perna de cima, sem impulso e sem girar o joelho.'],['flexora','Mesa flexora',3,'10–12',60,'Volte em 3 segundos.'],['abdutora','Cadeira abdutora',3,'15',45,''],['pantur','Panturrilha em pé com carga',3,'15',45,''],BIKE('15 min')],
-    [['legpress','Leg press 45°, até o joelho a 90°',4,'8–10',120,'Mais carga, mesma profundidade.'],['goblet','Agachamento goblet até o banco',3,'8–10',90,''],['stepup','Subida no step com halteres (30 cm)',3,'8–10 cada perna',75,'Se o joelho falsear, volte para o step de 20 cm sem carga.'],['flexora','Mesa flexora',3,'10',60,''],['pantur','Panturrilha em pé com carga',4,'12',45,''],['pallof','Pallof press na polia',3,'10 cada lado',45,'Braços esticados à frente, sem deixar o tronco girar.'],BIKE('15 min')]
-   ]},
-   C:{nome:'Treino C',foco:'Empurrar: peito, ombros e tríceps, mais volume',fases:[
-    [['supinc','Supino inclinado com halteres',3,'12',60,'Banco a 30°. Desça controlado até a linha do peito.'],['crucifixo','Crucifixo na máquina (peck deck)',3,'12–15',60,'Cotovelos levemente dobrados, abraço lento.'],['desenvm','Desenvolvimento na máquina',3,'12',60,'Costas apoiadas, empurre sem travar os cotovelos.'],['elevlat','Elevação lateral',3,'15',45,'Leve. Suba só até a linha do ombro.'],['tricfr','Tríceps francês com halter',3,'12',45,'Sentado, cotovelos apontando para cima.'],['flexinc','Flexão de braço com as mãos no banco',3,'10–12',60,'Corpo reto. Ficou fácil? Mãos num apoio mais baixo.',1],BIKE('10 min')],
-    [['supinc','Supino inclinado com halteres',4,'10–12',75,''],['cross','Crossover na polia',3,'12',60,'Polias no alto, mãos se encontram na frente do quadril.'],['desenvm','Desenvolvimento na máquina',3,'10–12',75,''],['elevlat','Elevação lateral',3,'15',45,''],['trictesta','Tríceps testa com halteres',3,'10–12',60,'Deitado, desça os halteres ao lado da cabeça.'],['flexao','Flexão de braço no chão',3,'o máximo com boa técnica',60,'Se não sair, apoie os joelhos.',1],BIKE('15 min')],
-    [['supinc','Supino inclinado com halteres',4,'8–10',90,''],['cross','Crossover na polia',3,'12',60,''],['desenvm','Desenvolvimento na máquina',3,'8–10',90,''],['elevlat','Elevação lateral',4,'12–15',45,'Na última série, ao falhar, pegue um halter mais leve e continue até falhar de novo.'],['trictesta','Tríceps testa com halteres',3,'8–10',60,''],['tricorda','Tríceps na polia com corda',3,'12',45,'Cotovelos colados ao corpo, abra a corda no final.'],BIKE('15 min')]
-   ]},
-   D:{nome:'Treino D',foco:'Puxar: costas, bíceps e abdômen, mais volume',fases:[
-    [['remada1','Remada unilateral com halter',3,'12 cada lado',60,'Puxe o cotovelo em direção ao quadril, sem girar o tronco.'],['puxneutra','Puxada com pegada neutra',3,'12',60,'Palmas viradas uma para a outra, puxe até o peito.'],['facepull','Face pull na polia',3,'15',45,'Puxe na altura dos olhos abrindo os cotovelos. Bom para a postura.'],['rosca','Rosca alternada com halteres',3,'12',45,'Cotovelos parados ao lado do corpo.'],['martelo','Rosca martelo',3,'12',45,'Palmas viradas uma para a outra.'],['deadbug','Dead bug',3,'8 cada lado',45,'Lombar colada no chão o tempo todo.',1],BIKE('10 min')],
-    [['remapoio','Remada com peito apoiado no banco inclinado',4,'10–12',75,'Tira a carga da lombar. Puxe com as costas, não com os braços.'],['puxneutra','Puxada com pegada neutra',3,'10–12',75,''],['remada1','Remada unilateral com halter',3,'10 cada lado',60,''],['facepull','Face pull na polia',3,'15',45,''],['roscaw','Rosca direta com barra W',3,'10–12',60,'Mãos na parte angulada da barra, sem jogar o tronco para trás.'],['martelo','Rosca martelo',3,'10–12',45,''],['pallof','Pallof press na polia',3,'10 cada lado',45,'Braços esticados à frente, sem deixar o tronco girar.'],BIKE('15 min')],
-    [['cavalinho','Remada cavalinho',4,'8–10',90,'Peito apoiado se a máquina tiver. Costas sempre retas.'],['barra','Barra fixa (ou no graviton)',3,'6–8',120,'Se não sair sozinho, use a máquina com contrapeso (graviton) ou um elástico de ajuda.'],['remada1','Remada unilateral com halter',3,'8–10 cada lado',75,''],['facepull','Face pull na polia',3,'15',45,''],['roscaw','Rosca direta com barra W',3,'8–10',60,''],['martelo','Rosca martelo',3,'10',45,''],['elevjoelho','Elevação de joelhos (abdômen infra)',3,'12',45,'Na paralela ou deitado. Sem balanço.',1],BIKE('15 min')]
-   ]},
-   E:{nome:'Treino E',foco:'Pernas: posterior de coxa e glúteo',fases:[
-    [['ponte','Ponte de glúteo no chão',3,'15',45,'Contraia 1 s no alto, sem arquear a lombar.',1],['stiff','Stiff com halteres',3,'12',75,'Quadril para trás, joelhos levemente dobrados, halteres rente às pernas.'],['flexsent','Cadeira flexora',3,'12',60,'Sentado, puxe o rolo para baixo e volte em 3 segundos.'],['abdutora','Cadeira abdutora',3,'15',45,'Fortalece o glúteo médio, que segura o joelho no lugar.'],['pantsent','Panturrilha sentado',3,'15',45,'Pausa de 1 s no alto, desça até alongar bem.'],['birddog','Perdigueiro (bird dog)',3,'8 cada lado',45,'Braço e perna opostos, quadril parado.',1],BIKE('10 min')],
-    [['hipthrust','Hip thrust com halter',4,'10–12',75,'Costas no banco, halter no quadril, pausa de 1 s no alto.'],['stiff','Stiff com halteres',3,'10–12',75,''],['flexsent','Cadeira flexora',3,'12',60,''],['legalto','Leg press com os pés no alto, até 90°',3,'12',75,'Pés altos e afastados puxam mais glúteo e posterior. O joelho continua parando em 90°.'],['abdutora','Cadeira abdutora',3,'15',45,''],['pantsent','Panturrilha sentado',3,'15',45,''],BIKE('15 min')],
-    [['hipthrust','Hip thrust com barra',4,'8–10',90,'O exercício principal do dia. Suba a carga quando fechar as 4 séries com 10.'],['rdl','Levantamento terra romeno',3,'8–10',120,'Igual ao stiff, com mais carga. Costas sempre retas.'],['flexsent','Cadeira flexora',3,'10',60,''],['legalto','Leg press com os pés no alto, até 90°',3,'10',90,''],['farmer','Caminhada do fazendeiro',3,'30 m',75,'Um halter pesado em cada mão, ombros para trás. Trabalha pegada, core e postura.'],['pantsent','Panturrilha sentado',4,'12–15',45,''],BIKE('15 min')]
-   ]},
-   cardio:{nome:'Cardio extra',foco:'Para um dia a mais, ou no lugar de um treino num dia cansado',fases:[
-    [['bike','Bike ergométrica',0,'20–25 min',0,'Ritmo em que dá para conversar, mas não cantar.',1],['posref','Caminhada de 10 min depois de uma refeição',0,'10 min',0,'Logo depois do almoço ou do jantar. Ajuda a segurar o pico de glicose.',1],['along','Alongamento de posterior, quadril e peito',0,'5 min',0,'',1]],
-    [['bike','Bike ergométrica',0,'30 min',0,'',1],['posref','Caminhada de 10 min depois de uma refeição',0,'10 min',0,'',1],['along','Alongamento',0,'5 min',0,'',1]],
-    [['bike','Bike com tiros',0,'35 min',0,'No meio do treino, 6 vezes: 30 s forte e 90 s leve. Os tiros só com a glicemia estável.',1],['posref','Caminhada de 10 min depois de uma refeição',0,'10 min',0,'',1],['along','Alongamento',0,'5 min',0,'',1]]
-   ]},
-   livre:{nome:'Caminhada',foco:'Sábado, se der vontade',fases:[
-    [['caminh','Caminhada',0,'30–40 min',0,'Ritmo de conversa, tênis com bom amortecimento.',1]],
-    [['caminh','Caminhada',0,'40 min',0,'',1]],
-    [['caminh','Caminhada ou bike',0,'40–45 min',0,'',1]]
-   ]}
-  },
-  cuidados:[
-   'Joelho: antes de começar, mostre esta ficha ao ortopedista ou fisioterapeuta. O ligamento parcialmente rompido aguenta musculação, mas o limite é quem examina o joelho que dá.',
-   'Sem saltos, corrida, giros com o pé parado e agachamento profundo. Nas pernas, o joelho para em 90°.',
-   'Pare o exercício se o joelho falsear, inchar ou doer de um jeito diferente do cansaço do músculo.',
-   'Meça a glicemia antes do treino. Abaixo de 100 mg/dL, coma um carboidrato antes. Acima de 250 mg/dL, faça só algo leve nesse dia e fale com o médico.',
-   'Leve algo doce na mochila (bala, sachê de mel ou suco) para o caso de hipoglicemia: tremor, suor frio, tontura.',
-   'Se usa insulina ou remédio que baixa a glicose, a dose perto do treino pode precisar de ajuste. Combine com o endocrinologista.',
-   'Tênis fechado e confortável. Olhe os pés depois do treino para ver se há bolhas ou feridas.'
-  ]},
- perfil2:{nome:'Perfil 2',meta:5,
-  semana:{1:'A',2:'pilates',3:'B',4:'pilates',5:'C',6:'livre',0:null},
-  why:'Ficha ABC com foco em pernas: A e C são de glúteo e coxas, B é parte de cima e abdômen, simples. Pilates na terça e na quinta, entre os treinos de academia, cuida do core e da postura e deixa as pernas descansarem. Quatro dias de academia ficam para depois do terceiro mês, se o corpo estiver respondendo bem.',
-  treinos:{
-   A:{nome:'Treino A',foco:'Glúteo e posterior de coxa',fases:[
-    [['ponte','Ponte de glúteo no chão',3,'15',45,'Pausa de 1 s no alto, apertando o glúteo.',1],['sentar','Sentar e levantar do banco',3,'12',60,'Sem peso no começo. Joelhos para fora, alinhados com os pés.'],['abdband','Abdução deitada de lado com mini band',3,'15 cada lado',45,'',1],['stiff','Stiff com halteres leves',3,'12',60,'Quadril para trás, costas retas. Sinta a parte de trás da coxa.'],['kickback','Coice de glúteo em 4 apoios',3,'12 cada lado',45,'Com caneleira ou elástico, sem arquear a lombar.'],['pantur','Panturrilha em pé',3,'15',45,''],['prancha','Prancha com os joelhos no chão',3,'20 s',45,'',1]],
-    [['hipthrust','Hip thrust com halter',4,'12',75,'Costas no banco, queixo para baixo, suba até o quadril ficar reto e segure 1 s.'],['goblet','Agachamento goblet',3,'12',75,'Halter junto ao peito, desça até onde mantiver as costas retas.'],['abdband','Abdução deitada com mini band',3,'20 cada lado',45,'',1],['stiff','Stiff com halteres',3,'12',75,''],['passtras','Afundo para trás',3,'10 cada perna',60,'Passo para trás, tronco levemente inclinado à frente: pega mais glúteo.'],['kickpolia','Coice de glúteo na polia',3,'12 cada lado',45,''],['prancha','Prancha',3,'30 s',45,'',1]],
-    [['hipthrust','Hip thrust com barra',4,'8–12',90,'O exercício principal do glúteo. Suba a carga sempre que fechar as 4 séries.'],['bulgaro','Agachamento búlgaro',3,'8–10 cada perna',90,'Pé de trás no banco. Pé da frente mais longe pega mais glúteo.'],['rdl','Levantamento terra romeno',3,'10',90,'Halteres ou barra, costas retas.'],['abdutora','Cadeira abdutora',3,'15 + 10 parciais',60,'Termine cada série com 10 repetições curtas no fim do movimento.'],['kickpolia','Coice de glúteo na polia',3,'12 cada lado',45,''],['frog','Frog pump',3,'20',45,'Deitada, solas dos pés juntas, joelhos abertos, suba o quadril.',1],['pantur','Panturrilha em pé com halter',3,'15',45,'']]
-   ]},
-   B:{nome:'Treino B',foco:'Costas, ombros, braços e abdômen',fases:[
-    [['puxada','Puxada frente na polia',3,'12',60,'Puxe até o queixo, peito aberto.'],['supino','Supino com halteres leves',3,'12',60,''],['remadab','Remada baixa sentada',3,'12',60,'Ombros para trás e para baixo.'],['desenv','Desenvolvimento com halteres sentada',3,'12',60,''],['deadbug','Dead bug',3,'8 cada lado',45,'Lombar colada no chão.',1],['birddog','Perdigueiro',3,'8 cada lado',45,'Em 4 apoios, braço e perna opostos, quadril parado.',1],['esteira','Caminhada inclinada na esteira',0,'15 min',0,'Inclinação de 6 a 8%, ritmo de conversa.',1]],
-    [['puxada','Puxada frente na polia',3,'12',60,''],['supino','Supino com halteres',3,'12',60,''],['remadab','Remada baixa sentada',3,'12',60,''],['desenv','Desenvolvimento com halteres',3,'12',60,''],['tricorda','Tríceps na polia com corda',3,'12',45,''],['deadbug','Dead bug',3,'10 cada lado',45,'',1],['esteira','Caminhada inclinada na esteira',0,'20 min',0,'',1]],
-    [['puxada','Puxada frente na polia',3,'10–12',60,''],['supino','Supino com halteres',3,'10–12',60,''],['remadab','Remada baixa sentada',3,'10–12',60,''],['desenv','Desenvolvimento com halteres',3,'10–12',60,''],['tricorda','Tríceps na polia com corda',3,'12',45,''],['rosca','Rosca com halteres',3,'12',45,''],['pranchalat','Prancha lateral',3,'20 s cada lado',45,'',1],['esteira','Caminhada inclinada na esteira',0,'20–25 min',0,'',1]]
-   ]},
-   C:{nome:'Treino C',foco:'Coxas e glúteo',fases:[
-    [['legpress','Leg press 45°',3,'12–15',60,'Pés no meio da plataforma, sem travar os joelhos lá em cima.'],['stepup','Subida no step baixo',3,'10 cada perna',60,'Força na perna de cima.'],['flexora','Mesa flexora',3,'12',60,''],['sumo','Agachamento sumô com halter',3,'12',60,'Pés afastados, pontas para fora.'],['abdutora','Cadeira abdutora',3,'15',45,''],['deadbug','Dead bug',3,'8 cada lado',45,'',1]],
-    [['legpress','Leg press 45°',4,'12',75,''],['stepup','Subida no step mais alto',3,'10 cada perna',60,''],['flexora','Mesa flexora',3,'12',60,''],['sumo','Agachamento sumô com halter',3,'12',60,''],['extensora','Cadeira extensora',3,'12',60,''],['ponte1','Ponte de glúteo com uma perna',3,'10 cada lado',45,'',1],['abdutora','Cadeira abdutora',3,'15',45,'']],
-    [['legalto','Leg press com os pés no alto da plataforma',4,'10',90,'Pés altos e afastados puxam mais glúteo e posterior.'],['stepcarga','Subida no step com halteres',3,'10 cada perna',75,''],['flexora','Mesa flexora',3,'10–12',60,'Volte em 3 segundos.'],['sumo','Agachamento sumô com halter',3,'10',75,''],['extensora','Cadeira extensora',3,'12',60,''],['monster','Passada lateral com mini band',3,'12 passos cada lado',45,'Meio agachada, sem deixar os joelhos caírem para dentro.',1],['abdutora','Cadeira abdutora',3,'15',45,'']]
-   ]},
-   pilates:{nome:'Pilates',foco:'Core, mobilidade e postura',fases:[
-    [['pilates','Aula de pilates',0,'50–60 min',0,'Conte à instrutora que está voltando agora e que quer foco em glúteo e abdômen.',1]],
-    [['pilates','Aula de pilates',0,'50–60 min',0,'',1]],
-    [['pilates','Aula de pilates',0,'50–60 min',0,'',1]]
-   ]},
-   livre:{nome:'Caminhada',foco:'Sábado, se der vontade',fases:[
-    [['caminh','Caminhada',0,'30 min',0,'Ritmo de conversa.',1]],
-    [['caminh','Caminhada',0,'30–40 min',0,'',1]],
-    [['caminh','Caminhada ou bike',0,'40 min',0,'',1]]
-   ]}
-  },
-  cuidados:[
-   'As primeiras duas semanas são para o corpo se acostumar. Dor muscular leve por 1 ou 2 dias é normal. Se a dor impedir o próximo treino, a carga passou do ponto.',
-   'Não faça perna dois dias seguidos. Pilates no dia seguinte ao treino de perna tudo bem, porque ele trabalha mais o core.',
-   'Glúteo cresce com carga que sobe aos poucos. Anote o peso em todos os treinos e suba quando fechar todas as séries no número máximo.',
-   'Coma proteína em todas as refeições (ovo, frango, carne, iogurte, feijão) e durma bem. É no descanso que o músculo se forma.',
-   'Na primeira vez em cada exercício, peça para o professor da academia mostrar a execução.'
-  ]}
-};
-const ORD=[1,2,3,4,5,6,0];
-/* dica padrão por exercício: vale quando a fase não traz uma própria */
-const DICAS={
- roscaw:'Barra W com as mãos na parte angulada. Cotovelos parados ao lado do corpo, sem jogar o tronco para trás.',
- along:'Segure cada posição de 20 a 30 s, sem balançar e sem chegar à dor.',
- abdband:'Deitada de lado, mini band acima dos joelhos. Suba a perna de cima sem girar o quadril para trás.',
- pantur:'Suba na ponta dos pés, segure 1 s no alto e desça devagar até o calcanhar quase tocar o chão.',
- prancha:'Antebraços no chão, cotovelos embaixo dos ombros, corpo em linha. Aperte abdômen e glúteo.',
- kickpolia:'Tornozeleira na polia baixa. Leve a perna para trás e para cima com a força do glúteo, sem arquear a lombar.',
- supino:'Escápulas encaixadas no banco, cotovelos a uns 45° do tronco. Desça até a linha do peito.',
- desenv:'Sentada com as costas apoiadas. Empurre os halteres para cima sem arquear a lombar.',
- tricorda:'Cotovelos colados ao corpo, só o antebraço se mexe. Abra a corda no final.',
- rosca:'Cotovelos parados ao lado do corpo. Suba e desça devagar.',
- pranchalat:'Apoio no antebraço e na lateral do pé (ou do joelho). Quadril alto, corpo em linha.',
- flexora:'Deitado de bruços, puxe o rolo em direção ao glúteo e volte em 3 segundos.',
- abdutora:'Costas apoiadas. Abra as pernas com a força do glúteo e volte devagar, sem deixar o peso bater.',
- deadbug:'Deitado de costas, braços para cima e joelhos a 90°. Estique braço e perna opostos com a lombar colada no chão.',
- extensora:'Ajuste o encosto para o joelho ficar alinhado com o eixo da máquina. Estique sem travar o joelho e volte devagar.',
- ponte1:'Deitada, uma perna esticada no ar. Suba o quadril com a força do glúteo da perna apoiada.',
- stepcarga:'Um halter em cada mão. Suba com a força da perna de cima, sem impulso da de baixo.'
-};
-const TIP={};for(const[k,v] of Object.entries(P)){TIP[k]={};for(const t of Object.values(v.treinos))for(const f of t.fases)for(const e of f)if(e[5]&&!TIP[k][e[0]])TIP[k][e[0]]=e[5]}
-const dicaDe=(e,p=who)=>e[5]||TIP[p][e[0]]||DICAS[e[0]]||'';
-const ENERGIA=[['puxado','Puxado','Pode ir com tudo hoje: tente subir a carga em um ou dois exercícios.'],['normal','No ritmo',''],['leve','Leve','Hoje é dia leve: uma série a menos em cada exercício e a carga da última vez. Ainda conta.']];
-
-/* ---------- estado ---------- */
-let db=null,sess={},cfg={},who='perfil1',tab='treino',dData=today(),dTr=null,wOff=0,pFase=null,cur=null,pend=null,dirty=false;
-try{who=localStorage.getItem('treino.who')||'perfil1'}catch(e){}
-{const h=location.hash.slice(1);if(P[h])who=h}
-const inicio=()=>cfg.inicio||'2026-12-21';
-const semNum=d=>Math.round((pd(segOf(d))-pd(segOf(inicio())))/6048e5);
-const faseDe=d=>{const w=semNum(d);return w<4?0:w<8?1:2};
-const faseTxt=d=>{const w=semNum(d);if(w<0)return 'Começa '+fmtD(inicio());if(w>=12)return 'Ciclo concluído';return FASES[faseDe(d)].curto+' · semana '+(w%4+1)+' de 4'};
-const planDia=(p,d)=>P[p].semana[pd(d).getDay()]||null;
-const sid=(p,d,t)=>p+'_'+d+'_'+t;
-const mine=()=>Object.values(sess).filter(s=>s.pessoa===who);
-const fez=s=>s&&(s.concluido||Object.values(s.itens||{}).some(x=>x.feito||(x.sets||0)>0));
-const diasFeitos=(p,a,b)=>new Set(Object.values(sess).filter(s=>s.pessoa===p&&s.data>=a&&s.data<=b&&fez(s)).map(s=>s.data));
-const itensDe=(p,t,d)=>P[p].treinos[t].fases[faseDe(d)];
-const nSets=it=>{const s=it[2];if(!s)return 0;return cur&&cur.energia==='leve'&&s>1?s-1:s};
-const exFeito=it=>{const x=cur.itens[it[0]]||{};return !!x.feito||(nSets(it)>0&&(x.sets||0)>=nSets(it))};
-
-/* ---------- navegação ---------- */
-const TABS=['treino','semana','hist','plano'];
-function show(t){tab=t;for(const x of TABS){$('v-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',String(x===t))}draw(true)}
-for(const t of TABS)$('t-'+t).onclick=()=>show(t);
-function setWho(p){flush();stopRest();who=p;dTr=null;pFase=null;try{localStorage.setItem('treino.who',p)}catch(e){}history.replaceState(null,'','#'+p);syncWho();draw(true)}
-const syncWho=()=>{for(const k of Object.keys(P))$('w-'+k).setAttribute('aria-pressed',String(k===who))};
-$('w-perfil1').onclick=()=>setWho('perfil1');$('w-perfil2').onclick=()=>setWho('perfil2');
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(P[h]&&h!==who)setWho(h)});
-
-/* ---------- a semente (sistema de crescimento feelik) ---------- */
-const LEAF='M0 0 C -22 -10 -28 -52 0 -74 C 28 -52 22 -10 0 0 Z';
-const STAGES=[
- {min:0,nome:'Semente',say:'Você começou. Um passo de cada vez já conta.',svg:'<ellipse cx="100" cy="180" rx="27" ry="40" fill="#86C79A" transform="rotate(-10 100 180)"/><path d="M100 150 C 96 138 100 128 108 122 C 108 134 106 144 100 150 Z" fill="#9BD6A7"/>'},
- {min:4,nome:'Broto',say:'Pegando o ritmo. No seu tempo.',svg:`<path d="M100 216 C 99 196 100 184 100 168" stroke="#86C79A" stroke-width="12" fill="none" stroke-linecap="round"/><path d="${LEAF}" transform="translate(100,170) rotate(-34) scale(.8)" fill="#86C79A"/><path d="${LEAF}" transform="translate(100,170) rotate(34) scale(.8)" fill="#9BD6A7"/>`},
- {min:16,nome:'Plantinha',say:'Virou hábito. Isso é seu.',svg:`<path d="M100 216 C 97 180 100 156 100 116" stroke="#86C79A" stroke-width="15" fill="none" stroke-linecap="round"/><path d="${LEAF}" transform="translate(100,116) rotate(-26)" fill="#86C79A"/><path d="${LEAF}" transform="translate(100,116) rotate(26)" fill="#9BD6A7"/><path d="${LEAF}" transform="translate(100,162) rotate(-64) scale(0.7)" fill="#86C79A"/><path d="${LEAF}" transform="translate(100,162) rotate(64) scale(0.7)" fill="#9BD6A7"/>`},
- {min:40,nome:'Árvore',say:'Você floresceu.',svg:'<path d="M100 216 C 98 188 100 172 100 150" stroke="#86C79A" stroke-width="18" fill="none" stroke-linecap="round"/><g fill="#86C79A"><circle cx="100" cy="104" r="46"/><circle cx="66" cy="120" r="30"/><circle cx="134" cy="120" r="30"/></g><g fill="#9BD6A7"><circle cx="86" cy="82" r="26"/><circle cx="118" cy="86" r="22"/></g>'}
-];
-let lastStage=-1;
-function renderHero(){
-  const p=P[who],hj=today(),seg=segOf(hj);
-  const total=new Set(mine().filter(fez).map(s=>s.data)).size;
-  let i=0;while(i<STAGES.length-1&&total>=STAGES[i+1].min)i++;
-  const st=STAGES[i],nx=STAGES[i+1],pr=nx?(total-st.min)/(nx.min-st.min):1;
-  if(i!==lastStage||$('plant').dataset.w!==who){$('plant').innerHTML=`<svg viewBox="0 0 200 240" role="img" aria-label="${st.nome}">${st.svg}</svg>`;lastStage=i;$('plant').dataset.w=who}
-  $('ringC').style.strokeDashoffset=String(552.9*(1-Math.max(.02,pr)));
-  $('heroE').innerHTML=esc(st.nome)+(nx?` <span>· faltam ${nx.min-total} para ${nx.nome.toLowerCase()}</span>`:'');
-  $('heroV').textContent=total+(total===1?' treino':' treinos');
-  const t=planDia(who,hj),feitoHoje=diasFeitos(who,hj,hj).size;
-  $('heroS').textContent=feitoHoje?'Treino de hoje feito. '+st.say:t&&t!=='livre'?'Hoje: '+p.treinos[t].nome.toLowerCase()+'. Como você se sente?':!t?'Hoje é descanso. Recuperar também é treino.':st.say;
-  const fe=diasFeitos(who,seg,addD(seg,6));
-  $('heroWk').innerHTML=Array.from({length:7},(_,k)=>{const d=addD(seg,k);return `<div class="${fe.has(d)?'ok':planDia(who,d)?'pl':''} ${d===hj?'hj':''}"><i></i>${DIAS[pd(d).getDay()].slice(0,1)}</div>`}).join('');
-}
-
-/* ---------- ficha do dia ---------- */
-function ultimaCarga(exId,antes){const l=mine().filter(s=>s.data<antes&&s.itens?.[exId]?.kg).sort((a,b)=>b.data.localeCompare(a.data))[0];return l?l.itens[exId].kg:null}
-function loadCur(){
-  if(!dTr)dTr=mine().find(s=>s.data===dData)?.treino||planDia(who,dData)||'A';
-  const id=sid(who,dData,dTr);
-  if(cur&&cur.id===id&&dirty)return;
-  const s=sess[id];
-  cur=s?JSON.parse(JSON.stringify(s)):{pessoa:who,data:dData,treino:dTr,itens:{},energia:'',nota:'',peso:'',glic1:'',glic2:'',concluido:false};
-  cur.id=id;cur.itens=cur.itens||{};
-}
-function exHTML(it,k){
-  const[id,n,s,r,dsc,,nokg]=it,dica=dicaDe(it),x=cur.itens[id]||{},ns=nSets(it),done=exFeito(it),u=nokg?null:ultimaCarga(id,dData);
-  const sets=ns?Array.from({length:ns},(_,j)=>`<button class="set${(x.sets||0)>j?' ok':''}" data-s="${j+1}" aria-label="Série ${j+1} de ${esc(n)}">${j+1}</button>`).join('')+(done?'':`<button class="all" data-all="1">marcar tudo</button>`)
-    :`<button class="set one${done?' ok':''}" data-one="1">${done?'Feito':'Marcar feito'}</button>`;
-  return `<div class="ex${done?' ok':''}" data-id="${id}"><div><div class="nm"><em>${k+1}</em><span>${esc(n)}</span></div>
-   <div class="rx">${ns?`${ns} × ${esc(r)} <span>· descanso ${dsc} s</span>`:esc(r)}</div>${dica?`<details><summary>Como fazer</summary><p>${esc(dica)}</p></details>`:''}</div>
-   ${nokg?'<div></div>':`<label class="kg"><input inputmode="decimal" id="kg-${id}" value="${esc(x.kg||'')}" placeholder="kg" aria-label="Carga em kg, ${esc(n)}"><small>${u?'antes '+esc(u)+' kg':'carga'}</small></label>`}
-   <div class="sets">${sets}</div></div>`;
-}
-function progRing(){const its=itensDe(who,dTr,dData),nd=its.filter(exFeito).length,pr=nd/its.length,c=150.8;
-  return `<div class="ring2" aria-label="${nd} de ${its.length} feitos"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#1C201C" stroke-width="3"/><circle cx="26" cy="26" r="24" fill="none" stroke="#86C79A" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pr)}" style="transition:stroke-dashoffset .5s"/></svg><b>${nd}/${its.length}</b></div>`}
-function renderTreino(){
-  loadCur();
-  const p=P[who],tr=p.treinos[dTr],its=itensDe(who,dTr,dData),plan=planDia(who,dData),gym=its.some(i=>i[2]>0);
-  $('dData').value=dData;$('dFase').textContent=faseTxt(dData);
-  $('dChips').innerHTML=Object.entries(p.treinos).map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===dTr}">${esc(t.nome.replace('Treino ',''))}${k===plan&&k!==dTr?'<span class="pl" title="planejado para este dia"></span>':''}</button>`).join('');
-  const sets=its.reduce((a,i)=>a+nSets(i),0),min=Math.round(its.reduce((a,i)=>a+nSets(i)*(45+i[4]),0)/60)+(its.some(i=>i[0]==='bikefim')?12:0);
-  let h=`<div class="thead rv"><div><h3>${esc(tr.nome)}</h3><p>${esc(tr.foco)}${plan&&plan!==dTr?' · o plano para '+DIAS[pd(dData).getDay()].toLowerCase()+' é '+esc(p.treinos[plan].nome):''}${!plan?' · dia livre no plano':''}</p></div><div id="pRing">${progRing()}</div></div>`;
-  if(gym)h+=`<div class="meta"><span><b>${its.length}</b> exercícios</span><span><b>${sets}</b> séries</span><span>cerca de <b>${min} min</b></span><span>${esc(FASES[faseDe(dData)].nome.toLowerCase())}</span></div>
-   <div class="energy"><span class="lbl">Como você se sente hoje?</span><div class="chips" id="eChips">${ENERGIA.map(([k,l])=>`<button data-e="${k}" aria-pressed="${cur.energia===k}">${l}</button>`).join('')}</div>${(ENERGIA.find(e=>e[0]===cur.energia)||[])[2]?`<p class="note">${esc(ENERGIA.find(e=>e[0]===cur.energia)[2])}</p>`:''}</div>
-   <p class="note">${esc(AQ)}</p>`;
-  h+=`<div class="list">${its.map(exHTML).join('')}</div>`;
-  h+=`<div class="blk">Anotações</div>`;
-  if(who==='perfil1')h+=`<div class="two field"><div><label class="lbl" for="fG1">Glicemia antes</label><input id="fG1" inputmode="numeric" placeholder="mg/dL" value="${esc(cur.glic1)}"></div><div><label class="lbl" for="fG2">Glicemia depois</label><input id="fG2" inputmode="numeric" placeholder="mg/dL" value="${esc(cur.glic2)}"></div></div><div id="gWarn"></div>`;
-  h+=`<div class="field"><label class="lbl" for="fPeso">Peso do corpo hoje (opcional)</label><input id="fPeso" inputmode="decimal" placeholder="kg" value="${esc(cur.peso)}"></div>
-   <div class="field"><label class="lbl" for="fNota">Como foi</label><textarea id="fNota" placeholder="Ex.: joelho tranquilo, dá para subir o supino">${esc(cur.nota)}</textarea></div>
-   <button class="cta${cur.concluido?' done':''}" id="fDone">${cur.concluido?'Treino concluído':'Concluir treino'}</button><div class="status" id="st" aria-live="polite"></div>`;
-  $('dBody').innerHTML=h;glicWarn();
-}
-function glicWarn(){const w=$('gWarn');if(!w)return;const g=num(cur.glic1);
-  w.innerHTML=g==null?'':g<100?'<div class="warn">Glicemia abaixo de 100: coma um carboidrato (uma fruta, um pão) antes de começar.</div>':g>250?'<div class="warn">Glicemia acima de 250: hoje, só algo leve. Com mal-estar, não treine e fale com o médico.</div>':''}
-function patchEx(id){const it=itensDe(who,dTr,dData).find(i=>i[0]===id),el=document.querySelector(`.ex[data-id="${id}"]`);if(!it||!el)return;
-  const k=[...el.parentNode.children].indexOf(el),f=document.activeElement?.id;const t=document.createElement('div');t.innerHTML=exHTML(it,k);
-  const nw=t.firstElementChild;const op=el.querySelector('details')?.open;el.replaceWith(nw);if(op)nw.querySelector('details').open=true;if(f&&f.startsWith('kg-'))$(f)?.focus();
-  $('pRing').innerHTML=progRing()}
-function autoDone(){const its=itensDe(who,dTr,dData);if(its.every(exFeito)&&!cur.concluido){cur.concluido=true;const b=$('fDone');b.className='cta done';b.textContent='Treino concluído';flush()}}
-function save(){dirty=true;clearTimeout(pend);pend=setTimeout(flush,600)}
-async function flush(){clearTimeout(pend);pend=null;if(!dirty||!cur)return;
-  const st=$('st');if(!db){if(st){st.textContent='Sem conexão com o banco. Abra a página no claude.ai para salvar.';st.className='status err'}return}
-  const c=cur;dirty=false;
-  try{await db.doc('sessoes/'+c.id).set({...c,fase:faseDe(c.data),atualizado:Date.now()});if($('st')&&cur===c){$('st').textContent='Salvo.';$('st').className='status'}}
-  catch(e){dirty=true;if($('st')){$('st').textContent='Não salvou ('+(e.code||e.message||'erro')+'). Tente de novo.';$('st').className='status err'}}
-}
-$('dBody').addEventListener('click',e=>{
-  const ex=e.target.closest('.ex');
-  if(ex){const id=ex.dataset.id,it=itensDe(who,dTr,dData).find(i=>i[0]===id),x=cur.itens[id]=cur.itens[id]||{};
-    const s=e.target.closest('[data-s]'),all=e.target.closest('[data-all]'),one=e.target.closest('[data-one]');
-    if(s){const n=+s.dataset.s,was=x.sets||0;x.sets=was>=n?n-1:n;x.feito=x.sets>=nSets(it);patchEx(id);save();renderHero();
-      if(x.sets>was){if(x.sets<nSets(it))startRest(it[4],it[1],x.sets+1,nSets(it));else{const nx=itensDe(who,dTr,dData).find(i=>!exFeito(i));startRest(it[4],nx?nx[1]:null,0,0)}}autoDone();return}
-    if(all){x.sets=nSets(it);x.feito=true;patchEx(id);save();renderHero();autoDone();return}
-    if(one){x.feito=!x.feito;patchEx(id);save();renderHero();autoDone();return}
-  }
-  const en=e.target.closest('[data-e]');if(en){cur.energia=cur.energia===en.dataset.e?'':en.dataset.e;save();renderTreino();return}
-  if(e.target.id==='fDone'){cur.concluido=!cur.concluido;e.target.className='cta'+(cur.concluido?' done':'');e.target.textContent=cur.concluido?'Treino concluído':'Concluir treino';save();flush();renderHero()}
-});
-$('dBody').addEventListener('input',e=>{const t=e.target;
-  if(t.id.startsWith('kg-')){const id=t.id.slice(3);(cur.itens[id]=cur.itens[id]||{}).kg=t.value.trim()}
-  else if(t.id==='fNota')cur.nota=t.value;else if(t.id==='fPeso')cur.peso=t.value.trim();
-  else if(t.id==='fG1'){cur.glic1=t.value.trim();glicWarn()}else if(t.id==='fG2')cur.glic2=t.value.trim();else return;
-  save()});
-$('dChips').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;flush();stopRest();dTr=b.dataset.t;dirty=false;renderTreino()});
-$('dData').addEventListener('change',e=>{if(!e.target.value)return;flush();stopRest();dData=e.target.value;dTr=null;dirty=false;renderTreino()});
-function abrir(d,t){flush();stopRest();dData=d;dTr=t;dirty=false;show('treino');scrollTo({top:0})}
-
-/* ---------- timer de descanso ---------- */
-let rT=null,rEnd=0,rTot=0,rNext='';
-function startRest(sec,nome,serie,tot){if(!sec)return;stopRest();rTot=sec;rEnd=Date.now()+sec*1000;rNext=nome?(serie?`Próxima: série ${serie} de ${tot}`:'Próximo: '+nome):'Último exercício feito';tick();rT=setInterval(tick,250);$('rest').hidden=false}
-function stopRest(){clearInterval(rT);rT=null;$('rest').hidden=true}
-function tick(){const left=Math.max(0,Math.ceil((rEnd-Date.now())/1000)),r=$('rest');
-  r.className='rest'+(left?'':' end');
-  r.innerHTML=`<div><b>${left?mmss(left):'Bora'}</b><span>${left?'Descanso · ':''}${esc(rNext)}</span></div><button data-add="15">+15 s</button><button data-skip="1">${left?'Pular':'Fechar'}</button><div class="bar"><i style="width:${left/rTot*100}%"></i></div>`;
-  if(!left){clearInterval(rT);rT=null;try{navigator.vibrate?.(200)}catch(e){}setTimeout(()=>{if(!rT)stopRest()},6000)}}
-$('rest').addEventListener('click',e=>{if(e.target.closest('[data-skip]'))stopRest();else if(e.target.closest('[data-add]')){rEnd=Math.max(rEnd,Date.now())+15000;rTot+=15;if(!rT){rT=setInterval(tick,250)}tick()}});
-
-/* ---------- semana ---------- */
-function renderSemana(){
-  const seg=addD(segOf(today()),wOff*7),fim=addD(seg,6),p=P[who],hj=today();
-  const f=d=>pd(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.','');
-  $('wLbl').textContent=wOff===0?'Esta semana':f(seg)+' a '+f(fim);
-  $('wList').innerHTML=Array.from({length:7},(_,i)=>{const d=addD(seg,i),t=planDia(who,d),fs=mine().filter(s=>s.data===d&&fez(s))[0];
-    const tt=fs?.treino||t,nm=tt?p.treinos[tt].nome:'Descanso';
-    let tag='';if(fs){const its=p.treinos[fs.treino].fases[fs.fase??faseDe(d)],nd=its.filter(x=>{const y=fs.itens?.[x[0]]||{};return y.feito||(x[2]&&(y.sets||0)>=x[2])}).length;tag=`<span class="tag ok">${fs.concluido?'Feito':nd+'/'+its.length}</span>`}
-    else if(t&&d===hj)tag='<span class="tag">Hoje</span>';else if(t&&d<hj)tag='<span class="tag">Ficou para depois</span>';
-    return `<button class="wd${d===hj?' hoje':''}" data-d="${d}" data-t="${tt||''}"><span class="dd">${DIAS[pd(d).getDay()]}<b>${pd(d).getDate()}</b></span><span><span class="n">${esc(nm)}</span><small>${tt?esc(p.treinos[tt].foco):'Recuperar também é treino'}</small></span>${tag}</button>`}).join('');
-}
-$('wPrev').onclick=()=>{wOff--;renderSemana()};$('wNext').onclick=()=>{wOff++;renderSemana()};
-$('wList').addEventListener('click',e=>{const b=e.target.closest('.wd');if(b)abrir(b.dataset.d,b.dataset.t||'A')});
-
-/* ---------- histórico ---------- */
-function renderHist(){
-  const hj=today(),ini=addD(segOf(hj),-28),fe=diasFeitos(who,ini,hj),p=P[who];
-  $('hCal').innerHTML=['S','T','Q','Q','S','S','D'].map(x=>`<span class="h">${x}</span>`).join('')+Array.from({length:35},(_,i)=>{const d=addD(ini,i);return `<span class="${d>hj?'fut':fe.has(d)?'ok':''}" title="${d}">${pd(d).getDate()}</span>`}).join('');
-  const l=mine().filter(fez).sort((a,b)=>b.data.localeCompare(a.data)||(b.atualizado||0)-(a.atualizado||0));
-  $('hList').innerHTML=l.length?l.slice(0,60).map(s=>{const t=p.treinos[s.treino];if(!t)return'';const its=t.fases[s.fase??faseDe(s.data)]||[],nd=its.filter(x=>{const y=s.itens?.[x[0]]||{};return y.feito||(x[2]&&(y.sets||0)>=x[2])}).length;
-    const extra=[s.peso?s.peso+' kg':'',s.glic1?'glicemia '+s.glic1+(s.glic2?' → '+s.glic2:''):'',s.nota||''].filter(Boolean).join(' · ');
-    return `<li><span class="n">${esc(fmtD(s.data))} · ${esc(t.nome)}</span><span class="m">${esc(extra||t.foco)}</span><span class="r"><b>${nd}/${its.length}</b><button class="lk" data-d="${esc(s.data)}" data-t="${esc(s.treino)}">Abrir</button></span></li>`}).join(''):'<li class="empty" style="display:block">Nenhum treino marcado ainda. A semente está esperando, sem pressa.</li>';
-  const ev={};for(const s of mine().slice().sort((a,b)=>a.data.localeCompare(b.data)))for(const[id,x]of Object.entries(s.itens||{})){const k=num(x.kg);if(k==null)continue;(ev[id]=ev[id]||{p:k,u:k,n:0}).u=k;ev[id].n++}
-  const nomes={};for(const t of Object.values(p.treinos))for(const f of t.fases)for(const i of f)nomes[i[0]]=nomes[i[0]]||i[1];
-  const top=Object.entries(ev).filter(([,v])=>v.n>1).sort((a,b)=>(b[1].u-b[1].p)-(a[1].u-a[1].p)).slice(0,6);
-  $('hEvo').innerHTML=top.length?top.map(([id,v])=>`<li><span class="n">${esc(nomes[id]||id)}</span><span class="m">${v.n} treinos com carga anotada</span><span class="r"><b class="${v.u>v.p?'up':''}">${v.p} → ${v.u} kg</b></span></li>`).join(''):'<li class="empty" style="display:block;padding:10px 0">Aparece depois de anotar a carga em dois treinos.</li>';
-}
-$('hList').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)abrir(b.dataset.d,b.dataset.t)});
-
-/* ---------- plano ---------- */
-function renderPlano(){
-  const p=P[who],fa=pFase??Math.min(2,Math.max(0,faseDe(today())));
-  $('pSched').innerHTML=ORD.map(d=>{const t=p.semana[d],gym=/^[A-E]$/.test(t||'');return `<div class="${gym?'g':''}">${DIAS[d]}<b>${t?esc(gym?t:({cardio:'Bike',pilates:'Pilates',livre:'Livre'})[t]):'–'}</b></div>`}).join('');
-  $('pWhy').textContent=p.why;
-  $('pSeg').innerHTML=FASES.map((f,i)=>`<button data-f="${i}" aria-pressed="${i===fa}">${f.curto}<small>${f.nome}</small></button>`).join('');
-  $('pPhase').innerHTML=`<b>${FASES[fa].curto} · ${FASES[fa].nome}</b><p>${esc(FASES[fa].txt)}</p>`;
-  $('pTips').innerHTML=p.cuidados.map(c=>`<li>${esc(c)}</li>`).join('');
-  $('pFichas').innerHTML=Object.values(p.treinos).map((t,k)=>`<div class="ficha"${k===0?' style="margin-top:0"':''}><h3>${esc(t.nome)} <span>${esc(t.foco)}</span></h3><table class="ft"><thead><tr><th>Exercício · ${FASES[fa].curto.toLowerCase()}</th><th>Séries</th><th>Reps</th><th>Desc.</th></tr></thead><tbody>${t.fases[fa].map(i=>`<tr><td>${esc(i[1])}</td><td>${i[2]||'–'}</td><td>${esc(i[3])}</td><td>${i[4]?i[4]+' s':'–'}</td></tr>`).join('')}</tbody></table></div>`).join('');
-  if(document.activeElement!==$('cIni'))$('cIni').value=inicio();
-}
-$('pSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;pFase=+b.dataset.f;renderPlano()});
-$('cIni').addEventListener('change',async e=>{const v=e.target.value,st=$('cSt');if(!v)return;if(!db){st.textContent='Sem conexão com o banco.';st.className='status err';return}
-  try{await db.doc('config/geral').set({...cfg,inicio:v});st.textContent='Data salva.';st.className='status'}catch(x){st.textContent='Não salvou ('+(x.code||'erro')+').';st.className='status err'}});
-
-/* ---------- desenho ---------- */
-function draw(force){
-  renderHero();
-  if(tab==='treino'){const a=document.activeElement;if(force||!(dirty||($('dBody').contains(a)&&a.matches('input,textarea'))))renderTreino()}
-  if(tab==='semana')renderSemana();
-  if(tab==='hist')renderHist();
-  if(tab==='plano')renderPlano();
-}
-syncWho();draw(true);
-addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-
-(window.claude?.use?.('db')||Promise.resolve(null)).then(d=>{
-  db=d;if(!db)return;
-  const timer=setTimeout(()=>{const s=$('st');if(s&&!s.textContent){s.textContent='Os dados ainda não chegaram. Confira a conexão.';s.className='status err'}},10000);
-  db.collection('sessoes').onSnapshot(s=>{clearTimeout(timer);sess=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));draw()},e=>{clearTimeout(timer);const s=$('st');if(s){s.textContent='Não foi possível ler os treinos ('+(e.code||'erro')+').';s.className='status err'}});
-  db.doc('config/geral').onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};draw()},()=>{});
-}).catch(()=>{});
-}
-</script>
+<script src="js/fichas.js"></script>
+<script src="js/esportes.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
